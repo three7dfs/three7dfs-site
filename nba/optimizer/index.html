@@ -391,6 +391,10 @@ table.exp td.l .tt { margin-right: 4px; vertical-align: 1px; }
 .nms { display: none; }
 @media (max-width: 640px) { table.exp .nmf { display: none; } table.exp .nms { display: inline; } table.exp td.l { max-width: 58vw; } }
 
+/* [CHANGES] projection moved since the first update today */
+.pm .d0 { font-weight: 600; font-size: .78rem; margin-left: 4px; white-space: nowrap; }
+.pm .d0.u { color: var(--mint); } .pm .d0.d { color: var(--out); }
+
 /* ---------- [PREMIUM] account bar, upgrade box, locked features ---------- */
 .acct { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin: 16px 0 0; padding: 10px 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--navy); position: relative; }
 .acct-who { color: var(--muted); font-size: .95rem; overflow-wrap: anywhere; }
@@ -1878,7 +1882,8 @@ var T7New = (function () {
       return '<tr data-k="' + esc(r.key) + '"' + (e.out ? ' class="is-out"' : "") + ">" +
         '<td><button type="button" class="tg lk" data-a="lock" aria-pressed="' + !!e.lock + '" aria-label="Lock ' + esc(r.n) + '">' + LOCK + '</button></td>' +
         '<td><button type="button" class="tg ex" data-a="out" aria-pressed="' + !!e.out + '" aria-label="Leave out ' + esc(r.n) + '">\u2715</button></td>' +
-        '<td class="l"><span class="pn">' + esc(r.n) + badge + '</span><span class="pm">' + teamDot(r.tm) + esc(r.pos) + " \u00b7 " + esc(r.tm) + " " + (r.home ? "vs" : "@") + " " + esc(r.opp) + '<span class="msal"> \u00b7 ' + (S.contest === "Tiers" ? esc(r.tier || "") : S.contest === "TotalPoints" ? "" : money(r.sal)) + "</span>" + (r.opt != null ? '<span class="mopt"> \u00b7 opt ' + Math.round(100 * r.opt) + "%</span>" : "") + (S.night ? '<span class="mact"> \u00b7 ' + (r.act == null ? "\u2013" : f1(r.act)) + " actual</span>" : "") + "</span>" +
+        '<td class="l"><span class="pn">' + esc(r.n) + badge + '</span><span class="pm">' + teamDot(r.tm) + esc(r.pos) + " \u00b7 " + esc(r.tm) + " " + (r.home ? "vs" : "@") + " " + esc(r.opp) + '<span class="msal"> \u00b7 ' + (S.contest === "Tiers" ? esc(r.tier || "") : S.contest === "TotalPoints" ? "" : money(r.sal)) + "</span>" + (r.opt != null ? '<span class="mopt"> \u00b7 opt ' + Math.round(100 * r.opt) + "%</span>" : "") +
+          (!S.night && r.x && r.x.d0 != null ? ' <span class="d0 ' + (r.x.d0 > 0 ? "u" : "d") + '" title="Projection ' + (r.x.d0 > 0 ? "up " : "down ") + Math.abs(r.x.d0).toFixed(1) + ' pts since the first update today (see What changed on the projections page)">' + (r.x.d0 > 0 ? "\u25B2" : "\u25BC") + Math.abs(r.x.d0).toFixed(1) + "</span>" : "") + (S.night ? '<span class="mact"> \u00b7 ' + (r.act == null ? "\u2013" : f1(r.act)) + " actual</span>" : "") + "</span>" +
           "</td>" +
         '<td class="num sal">' + (S.contest === "Tiers" ? esc(r.tier || "") : S.contest === "TotalPoints" ? "\u2013" : money(r.sal) + (r.csal ? '<span class="pm">' + (S.site === "dk" ? "CPT " : "MVP ") + money(r.csal) + "</span>" : "")) + "</td>" +
         '<td><input class="ctl num' + (e.proj != null && e.proj !== "" ? " set" : r.up ? " up" : "") + '" data-a="proj" type="number" step="0.5" min="0" inputmode="decimal" placeholder="' + f1(r.base) + '" value="' + (e.proj == null ? "" : esc(e.proj)) + '" aria-label="Projection for ' + esc(r.n) + '"></td>' +
