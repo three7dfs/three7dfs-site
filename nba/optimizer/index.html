@@ -395,6 +395,17 @@ table.exp td.l .tt { margin-right: 4px; vertical-align: 1px; }
 .pm .d0 { font-weight: 600; font-size: .78rem; margin-left: 4px; white-space: nowrap; }
 .pm .d0.u { color: var(--mint); } .pm .d0.d { color: var(--out); }
 
+/* [SIM] contest simulator */
+.simbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin: 0 0 14px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--navy); }
+.simbar .simsz { display: inline-flex; align-items: center; gap: 8px; color: var(--soft); font-size: .88rem; }
+.simbar .simsz .ctl { width: auto; min-width: 9.5rem; }
+.simbar .simmsg { flex: 1 1 260px; color: var(--muted); font-size: .84rem; line-height: 1.4; }
+.simbar .bar { flex: 1 1 100%; height: 4px; border-radius: 2px; background: var(--line); overflow: hidden; }
+.simbar .bar i { display: block; height: 100%; width: 0; background: var(--mint); transition: width .15s; }
+.lu .tots.sim { color: var(--muted); }
+.lu .tots.sim b { color: var(--mint); }
+@media (max-width: 640px) { .simbar { padding: 10px 12px; } .simbar .simsz { flex: 1 1 100%; justify-content: space-between; } }
+
 /* ---------- [PREMIUM] account bar, upgrade box, locked features ---------- */
 .acct { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin: 16px 0 0; padding: 10px 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--navy); position: relative; }
 .acct-who { color: var(--muted); font-size: .95rem; overflow-wrap: anywhere; }
@@ -705,12 +716,23 @@ body.free .prem-off { opacity: .45; pointer-events: none; }
           <select class="ctl lsort" id="lsort" aria-label="Sort lineups">
             <option value="build">Sort: build order</option><option value="proj">Sort: projection</option>
             <option value="ceil">Sort: ceiling</option><option value="floor">Sort: floor</option><option value="avg">Sort: average</option><option value="own" data-own>Sort: ownership (lowest)</option><option value="cash">Sort: cash score</option><option value="gpp">Sort: GPP score</option>
+            <option value="s_top1" data-sim hidden disabled>Sort: sim top 1%</option><option value="s_win" data-sim hidden disabled>Sort: sim win odds</option><option value="s_cash" data-sim hidden disabled>Sort: sim cash %</option>
             <option value="act" data-rw>Sort: actual</option>
           </select>
           <div class="dl-btns">
             <button type="button" class="btn btn-line slim" id="dlf" data-prem="Downloading lineups is a Premium feature." hidden>Download these</button>
             <button type="button" class="btn btn-solid slim" id="dl" data-prem="Downloading lineups is a Premium feature.">Download all</button>
           </div>
+        </div>
+        <div class="simbar" id="simbar" hidden>
+          <button type="button" class="btn btn-line slim" id="simgo" data-prem="The contest simulator is a Premium feature.">Simulate contest</button>
+          <label class="simsz">Contest size
+            <select class="ctl" id="simsize" aria-label="Contest size">
+              <option value="100">100 entries</option><option value="1000">1,000 entries</option>
+              <option value="10000" selected>10,000 entries</option><option value="100000">100,000 entries</option>
+            </select></label>
+          <span class="simmsg" id="simmsg">Plays the slate out thousands of times against a field built from projected ownership: see each lineup's odds to finish top 1%, cash and win.</span>
+          <div class="bar" id="simbarp" hidden><i></i></div>
         </div>
         <div class="filt" id="filt" hidden></div>
         <p class="note" id="outnote" hidden></p>
@@ -1327,15 +1349,34 @@ var T7Acct = (function () {
       headers: Object.assign({ apikey: cfg.anon, "Content-Type": "application/json" }, token ? { Authorization: "Bearer " + token } : {}),
       body: body ? JSON.stringify(body) : undefined })
       .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) {
-        if (!r.ok) throw new Error(j.msg || j.error_description || j.message || "Sign-in service error (" + r.status + ")"); return j; }); });
+        if (!r.ok) { var er = new Error(j.msg || j.error_description || j.message || "Sign-in service error (" + r.status + ")"); er.status = r.status; throw er; } return j; }); });
   }
-  // a fresh access token (they last about an hour; the refresh token gets a new one)
+  // the sign-in service's address: from /api/me, remembered so a returning visitor's sign-in can be
+  // renewed before that check runs (without it, an expired hour-long token used to sign them out)
+  function config() {
+    if (cfg && cfg.sb && cfg.anon) return Promise.resolve(cfg);
+    var c = load("t7.cfg"); if (c && c.sb && c.anon) { cfg = Object.assign(cfg || {}, c); return Promise.resolve(cfg); }
+    return fetch("/api/me", { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (j) {
+      cfg = Object.assign(cfg || {}, { sb: j.sb, anon: j.anon }); store("t7.cfg", JSON.stringify({ sb: j.sb, anon: j.anon })); return cfg;
+    });
+  }
+  // a fresh access token (they last about an hour; the refresh token gets a new one, and the
+  // new pair replaces the old). One renewal at a time: a refresh token works only once.
+  var renewing = null;
   function token() {
     var s = load(KEY); if (!s) return Promise.resolve(null);
     if (s.exp && s.exp - 60 > Date.now() / 1000) return Promise.resolve(s.access_token);
-    if (!s.refresh_token || !cfg) { save(null); return Promise.resolve(null); }
-    return sb("token?grant_type=refresh_token", { refresh_token: s.refresh_token })
-      .then(function (j) { var v = save(j); return v && v.access_token; }, function () { save(null); return null; });
+    if (!s.refresh_token) { save(null); return Promise.resolve(null); }
+    if (renewing) return renewing;
+    renewing = config().then(function () {
+      return sb("token?grant_type=refresh_token", { refresh_token: s.refresh_token });
+    }).then(function (j) { var v = save(j); return v && v.access_token; }, function (e) {
+      // signed out only when the sign-in service says the sign-in is no good (expired, used, revoked);
+      // offline or a hiccup keeps it, to renew next time
+      if (e && e.status >= 400 && e.status < 500) { var now = load(KEY); if (now && now.refresh_token === s.refresh_token) save(null); }
+      return null;
+    }).then(function (t) { renewing = null; return t; });
+    return renewing;
   }
 
   function check(fresh) {
@@ -1345,12 +1386,13 @@ var T7Acct = (function () {
       return fetch("/api/me" + (fresh ? "?fresh=1" : ""), { cache: "no-store", headers: t ? { Authorization: "Bearer " + t } : {} });
     }).then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); }).then(function (j) {
       cfg = cfg || {}; cfg.sb = j.sb || cfg.sb; cfg.anon = j.anon || cfg.anon; cfg.pay = j.pay || ""; cfg.portal = j.portal || "";
+      if (cfg.sb && cfg.anon) store("t7.cfg", JSON.stringify({ sb: cfg.sb, anon: cfg.anon }));
       var keep = me.linkError;
       me = { paywall: !!j.paywall || test, signedIn: !!j.email, email: j.email || "", premium: !!j.premium, linkError: keep,
              free: j.free && !test ? j.free : null };
       if (justIn && j.signedIn) { justIn = false; track("sign_in", { premium: me.premium }); }
       store("t7.free", me.free ? JSON.stringify({ until: me.free.until, after: j.paywallAfter ? "1" : "0" }) : null);
-      if (sent && !j.signedIn) save(null);               // the saved sign-in is no longer valid
+      if (sent && !j.signedIn && j.tokenRejected !== false) save(null);   // the sign-in service rejected it (a hiccup keeps it)
       store(PKEY, me.premium ? JSON.stringify({ email: me.email, at: Date.now() }) : null);
       store("t7.paywall", j.paywall ? "1" : "0");
     }).catch(function () {
@@ -1517,6 +1559,153 @@ var T7New = (function () {
   }
   return { watch: watch };
 })();
+/* Three7 contest simulator: plays the slate out thousands of times and scores your lineups
+   against a field of lineups built the way the public builds them (from projected ownership).
+   Calibrated on Three7's own Rewind history (Nov 2026, ~3,700 DK player-nights):
+   - floor / ceiling behave like the 25th / 75th percentiles (24% of actuals below the floor,
+     25% above the ceiling); the shape around them is the real one: a short downside and a long
+     upside (1 in 100 lands 3.4x the ceiling gap above the projection) - table ZQ below
+   - zeros (did not play / garbage time) are common for cheap projections - table DNP below
+   - players in the same game barely move together in NBA DFS; teammates slightly against
+     each other (-0.03, they share shots) - TEAM_C below. Opponents ~0.
+   T7SimFactory is a plain function so the page can run it inside a Web Worker. */
+function T7SimFactory() {
+  // outcome shape: the z-score quantiles (0%, 0.5%, ..., 100%) of (actual - projection) / side spread,
+  // where side spread = (proj - floor) / 0.70 below and (ceiling - proj) / 0.68 above
+  var ZQ = [-2.627, -1.873, -1.697, -1.609, -1.528, -1.469, -1.409, -1.365, -1.326, -1.292, -1.26, -1.221, -1.19, -1.159, -1.139, -1.118, -1.098, -1.078, -1.057, -1.037, -1.015, -0.988, -0.969, -0.955, -0.937, -0.918, -0.9, -0.88, -0.865, -0.851, -0.84, -0.827, -0.811, -0.797, -0.781, -0.767, -0.748, -0.734, -0.723, -0.708, -0.7, -0.685, -0.671, -0.657, -0.642, -0.631, -0.619, -0.608, -0.593, -0.58, -0.565, -0.556, -0.544, -0.533, -0.523, -0.511, -0.5, -0.487, -0.48, -0.467, -0.454, -0.447, -0.435, -0.427, -0.418, -0.405, -0.395, -0.381, -0.373, -0.361, -0.35, -0.341, -0.331, -0.317, -0.306, -0.294, -0.28, -0.269, -0.261, -0.252, -0.24, -0.23, -0.22, -0.208, -0.196, -0.185, -0.175, -0.165, -0.153, -0.142, -0.136, -0.124, -0.115, -0.106, -0.096, -0.082, -0.068, -0.058, -0.049, -0.042, -0.032, -0.021, -0.01, 0.0, 0.013, 0.031, 0.045, 0.057, 0.074, 0.092, 0.106, 0.115, 0.131, 0.147, 0.163, 0.179, 0.194, 0.212, 0.227, 0.244, 0.261, 0.275, 0.289, 0.299, 0.316, 0.332, 0.348, 0.363, 0.38, 0.401, 0.41, 0.427, 0.446, 0.459, 0.477, 0.493, 0.506, 0.52, 0.535, 0.551, 0.568, 0.592, 0.606, 0.625, 0.641, 0.657, 0.68, 0.701, 0.717, 0.737, 0.757, 0.781, 0.796, 0.816, 0.835, 0.857, 0.879, 0.899, 0.924, 0.949, 0.968, 0.99, 1.01, 1.033, 1.056, 1.088, 1.113, 1.139, 1.166, 1.186, 1.209, 1.235, 1.26, 1.288, 1.319, 1.347, 1.38, 1.407, 1.436, 1.471, 1.499, 1.53, 1.569, 1.611, 1.658, 1.7, 1.755, 1.813, 1.874, 1.943, 2.012, 2.098, 2.182, 2.298, 2.45, 2.613, 2.783, 3.04, 3.439, 3.913, 6.372];
+  // extra chance of a zero by projection (on top of what the shape already gives)
+  var DNP = [[0, 0.45], [3, 0.38], [8, 0.18], [10, 0.10], [14, 0.03], [18, 0.006], [25, 0.003], [40, 0.002]];
+  var TEAM_C = 0.12;            // teammates share one pot: z = e - c * team average (corr about -0.03)
+
+  function rng(seed) {          // mulberry32
+    var a = seed >>> 0;
+    return function () { a |= 0; a = a + 0x6D2B79F5 | 0; var t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  }
+  function gauss(r) { var u = 1 - r(), v = r(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); }
+  function phi(x) {             // standard normal CDF (Abramowitz-Stegun 26.2.17)
+    var t = 1 / (1 + 0.2316419 * Math.abs(x)), d = 0.3989422804 * Math.exp(-x * x / 2);
+    var p = d * t * (0.3193815 + t * (-0.3565638 + t * (1.781478 + t * (-1.821256 + t * 1.330274))));
+    return x > 0 ? 1 - p : p;
+  }
+  function zAt(u) { var k = u * 200, i = Math.min(199, Math.floor(k)); return ZQ[i] + (ZQ[i + 1] - ZQ[i]) * (k - i); }
+  function interp(tab, x) {
+    if (x <= tab[0][0]) return tab[0][1];
+    for (var i = 1; i < tab.length; i++) if (x <= tab[i][0]) { var a = tab[i - 1], b = tab[i]; return a[1] + (b[1] - a[1]) * (x - a[0]) / (b[0] - a[0]); }
+    return tab[tab.length - 1][1];
+  }
+
+  // players: [{key, team, proj, floor, ceil, salary, own (%), slots: [...]}]
+  function setup(players) {
+    var teams = {}, P = players.map(function (p, i) {
+      var pr = Math.max(0, +p.proj || 0);
+      var f = p.floor != null && isFinite(p.floor) ? +p.floor : pr * 0.66, c = p.ceil != null && isFinite(p.ceil) ? +p.ceil : pr * 1.26;
+      var lo = Math.max(0.5, (pr - f) / 0.70), hi = Math.max(0.5, (c - pr) / 0.68);
+      (teams[p.team] = teams[p.team] || []).push(i);
+      return { proj: pr, lo: lo, hi: hi, dnp: interp(DNP, pr), team: p.team };
+    });
+    var T = Object.keys(teams).map(function (k) { return teams[k]; });
+    return { P: P, T: T };
+  }
+  // one simulated night: a score for every player (copula: correlated normals -> real outcome shape)
+  function draw(S, r, out, e) {
+    var P = S.P, i, j;
+    for (i = 0; i < P.length; i++) e[i] = gauss(r);
+    for (j = 0; j < S.T.length; j++) {
+      var g = S.T[j], m = g.length, s = 0;
+      for (i = 0; i < m; i++) s += e[g[i]];
+      var avg = s / m, norm = 1 / Math.sqrt(1 - 2 * TEAM_C / m + TEAM_C * TEAM_C / m);
+      for (i = 0; i < m; i++) e[g[i]] = (e[g[i]] - TEAM_C * avg) * norm;
+    }
+    for (i = 0; i < P.length; i++) {
+      var p = P[i];
+      if (r() < p.dnp) { out[i] = 0; continue; }
+      var z = zAt(phi(e[i])), v = p.proj + (z < 0 ? z * p.lo : z * p.hi);
+      out[i] = v > 0 ? v : 0;
+    }
+  }
+
+  // ---- the field: lineups built the way the public builds them --------------------------------
+  // Players are drawn slot by slot in proportion to a weight; the weights are tuned until each
+  // player's share of field lineups matches his projected ownership. Lineups must fit the cap and
+  // use most of it (the public rarely leaves much salary unused).
+  function buildField(players, slots, cap, n, r, onTick) {
+    var N = players.length, own = players.map(function (p) { return Math.max(0.002, (p.own == null ? 0.2 : +p.own) / 100); });
+    var w = own.slice(), elig = slots.map(function (s) { var a = []; players.forEach(function (p, i) { if (p.slots.indexOf(s) >= 0) a.push(i); }); return a; });
+    var sal = players.map(function (p) { return +p.salary; });
+    var minS = Math.min.apply(null, sal), floorSal = cap * 0.965;
+    // fill harder spots first (fewest players), so a lineup rarely gets stuck
+    var order = slots.map(function (s, k) { return k; }).sort(function (a, b) { return elig[a].length - elig[b].length; });
+    function one() {
+      for (var tries = 0; tries < 60; tries++) {
+        var used = {}, pick = [], left = cap, ok = true;
+        for (var oi = 0; oi < order.length; oi++) {
+          var k = order[oi], cand = elig[k], tot = 0, rem = order.length - oi - 1, j;
+          var room = left - rem * minS;
+          for (j = 0; j < cand.length; j++) { var c = cand[j]; if (!used[c] && sal[c] <= room) tot += w[c]; }
+          if (tot <= 0) { ok = false; break; }
+          var x = r() * tot;
+          for (j = 0; j < cand.length; j++) { var c2 = cand[j]; if (!used[c2] && sal[c2] <= room) { x -= w[c2]; if (x <= 0) break; } }
+          var c3 = cand[Math.min(j, cand.length - 1)];
+          if (used[c3] || sal[c3] > room) { ok = false; break; }
+          used[c3] = 1; pick.push(c3); left -= sal[c3];
+        }
+        if (ok && cap - left >= floorSal) return pick;
+      }
+      return null;
+    }
+    var target = own.map(function (o) { return Math.min(0.95, o); }), field = [];
+    var IT = 14;
+    for (var it = 0; it < IT; it++) {                        // tune the weights
+      var cnt = new Float64Array(N), m = 0, B = it < IT - 1 ? 800 : n;
+      field = [];
+      for (var b = 0; b < B; b++) { var l = one(); if (l) { field.push(l); m++; for (var q = 0; q < l.length; q++) cnt[l[q]]++; } }
+      if (!m) break;
+      if (it < IT - 1) for (var i = 0; i < N; i++) { var got = cnt[i] / m; w[i] *= Math.pow(Math.max(target[i], 0.001) / Math.max(got, 0.5 / m), 0.9); }
+      if (onTick) onTick(it / IT);
+    }
+    return field;
+  }
+
+  // ---- run -------------------------------------------------------------------------------------
+  // opts: {players, slots, cap, lineups: [[player index...]], mult: [[1.5,1,...]] (optional),
+  //        contestSize, sims, fieldSize, seed, onProgress(frac)}
+  function run(o) {
+    var r = rng(o.seed || 37), S = setup(o.players), N = o.players.length;
+    var field = buildField(o.players, o.slots, o.cap, o.fieldSize || 2000, r, function (f) { if (o.onProgress) o.onProgress(0.25 * f); });
+    if (!field.length) return { error: "Couldn't build a field of lineups for this slate." };
+    var F = field.length, fs = new Float64Array(F), L = o.lineups, nL = L.length;
+    var x = new Float64Array(N), e = new Float64Array(N), sims = o.sims || 5000, size = Math.max(2, o.contestSize || 10000);
+    var win = new Float64Array(nL), top1 = new Float64Array(nL), cash = new Float64Array(nL), pct = new Float64Array(nL), mean = new Float64Array(nL);
+    var expo = new Float64Array(N);                          // field ownership actually built (to report)
+    field.forEach(function (l) { l.forEach(function (i) { expo[i]++; }); });
+    for (var s = 0; s < sims; s++) {
+      draw(S, r, x, e);
+      var mu = 0, sq = 0;
+      for (var f = 0; f < F; f++) { var l = field[f], t = 0; for (var q = 0; q < l.length; q++) t += x[l[q]]; fs[f] = t; mu += t; sq += t * t; }
+      fs.sort(); mu /= F; var sd = Math.sqrt(Math.max(1e-9, sq / F - mu * mu));
+      var c1 = fs[Math.floor(F * 0.99)], c20 = fs[Math.floor(F * 0.80)];
+      for (var k = 0; k < nL; k++) {
+        var lu = L[k], m = o.mult && o.mult[k], t2 = 0;
+        for (var q2 = 0; q2 < lu.length; q2++) t2 += x[lu[q2]] * (m ? m[q2] : 1);
+        var lo = 0, hi = F;                                    // field lineups below this score
+        while (lo < hi) { var mid = (lo + hi) >> 1; if (fs[mid] < t2) lo = mid + 1; else hi = mid; }
+        pct[k] += lo / F; mean[k] += t2;
+        if (t2 > c1) top1[k]++;
+        if (t2 > c20) cash[k]++;
+        // first place: beat every other entry. Above the sample's reach, the field's top end is
+        // read from its spread (normal tail), so a 100,000-entry contest is handled honestly
+        var z = (t2 - mu) / sd, pBelow = phi(z);
+        win[k] += pBelow >= 1 ? 1 : Math.exp((size - 1) * Math.log(Math.max(1e-300, pBelow)));
+      }
+      if (o.onProgress && (s & 127) === 0) o.onProgress(0.25 + 0.75 * s / sims);
+    }
+    var res = [];
+    for (var k2 = 0; k2 < nL; k2++) res.push({ win: win[k2] / sims, top1: top1[k2] / sims, cash: cash[k2] / sims, pct: pct[k2] / sims, mean: mean[k2] / sims });
+    return { lineups: res, field: F, sims: sims, fieldOwn: Array.prototype.map.call(expo, function (v) { return 100 * v / F; }) };
+  }
+  return { run: run, setup: setup, draw: draw, rng: rng, buildField: buildField };
+}
+var T7Sim = T7SimFactory();
 </script>
 <script>
 (function () {
@@ -2187,6 +2376,7 @@ var T7New = (function () {
     }).then(function (r) {
       result = { lineups: r.lineups, site: S.site, slate: S.slate, contest: contest, n: s.n, rewind: !!S.night, best: null };
       loadGroups(result); result.picks = picks(result); rtab = "lu";
+      simReset();                                      // [SIM] new lineups: run the simulator again for them
       sortOptions();                                   // "Sort: ownership" only when these lineups have it
       showAll = false; F = [];
       msg(r.stopped ? "Built " + r.lineups.length + " of " + s.n + " lineups: the settings didn't allow more (try raising exposure or loosening locks and stacks)."
@@ -2228,6 +2418,10 @@ var T7New = (function () {
   function chalkN(lu) { return Math.min(5, lu.filter(function (x) { return !!x.ct; }).length); }
   function cashScore(lu) { return tot(lu, "floor") + 2 * chalkN(lu); }
   function cmpL(a, b) {
+    if (LSORT.indexOf("s_") === 0) {                                            // [SIM] best odds first
+      var k = LSORT.slice(2), sa = simStats(a), sb = simStats(b);
+      return (sb ? sb[k] : -1) - (sa ? sa[k] : -1);
+    }
     if (LSORT === "own") return tot(a, "own") - tot(b, "own");                 // lowest owned first
     if (LSORT === "gpp") return gppScore(b) - gppScore(a);
     if (LSORT === "cash") return cashScore(b) - cashScore(a);
@@ -2292,6 +2486,92 @@ var T7New = (function () {
     result = R; rtab = GROUPS.cash.length ? "cash" : "gpp";
     $("results").hidden = false; drawResults();
   }
+  // ---------- [SIM] contest simulator (sim_core.js): Classic slates ----------
+  var SIM = null, simWorker = null, simBusy = false, SIM_FIELD = 2000;
+  // not public yet: shown only in a browser that opened the optimizer with ?sim=1 (remembered there;
+  // ?sim=0 turns it back off). Release it to everyone by setting SIM_PUBLIC = true.
+  var SIM_PUBLIC = false, SIM_ON = SIM_PUBLIC;
+  try {
+    if (/[?&]sim=0\b/.test(location.search)) localStorage.removeItem("t7.sim");
+    else if (/[?&]sim(=1)?\b/.test(location.search)) localStorage.setItem("t7.sim", "1");
+    SIM_ON = SIM_PUBLIC || localStorage.getItem("t7.sim") === "1";
+  } catch (e) { SIM_ON = SIM_PUBLIC || /[?&]sim(=1)?\b/.test(location.search); }
+  function simKey() { return result ? [result.site, result.slate, result.contest, result.rewind ? S.night : "live"].join("|") : ""; }
+  function simOk() { return !!(SIM_ON && result && !result.savedOnly && !T7Opt.xspec(result.site, result.contest) && result.lineups.length); }
+  function simStats(lu) { return SIM && SIM.key === simKey() ? SIM.by[sigOf(lu)] || null : null; }
+  function pctTxt(v) { v *= 100; return v >= 10 ? Math.round(v) + "%" : v >= 1 ? v.toFixed(1) + "%" : v >= 0.1 ? v.toFixed(2) + "%" : v > 0 ? "<0.1%" : "0%"; }
+  function simLine(lu) {
+    var st = simStats(lu); if (!st) return "";
+    var w = st.win * SIM.size, wt = w >= 10 ? Math.round(w) : w.toFixed(1);
+    return '<span class="tots sim" title="From ' + SIM.sims.toLocaleString() + " simulated contests of " + SIM.size.toLocaleString() + ' entries. Top 1% and Cash (top 20%) are how often this lineup finishes there; Win odds compare it with an average entry (1.0x = average).">' +
+      "Sim: Top 1% <b>" + pctTxt(st.top1) + "</b> \u00b7 Cash <b>" + pctTxt(st.cash) + "</b> \u00b7 Win odds <b>" + wt + "x</b></span>";
+  }
+  function simReset() { SIM = null; simMsg(); }
+  function simMsg(t) {
+    $("simmsg").textContent = t || (SIM && SIM.key === simKey() ? SIM.note
+      : "Plays the slate out thousands of times against a field built from projected ownership: see each lineup\u2019s odds to finish top 1%, cash and win.");
+  }
+  // the players the simulation needs: the whole slate (for the field) plus anyone in your lineups
+  function simInput() {
+    var R = result, site = R.site, base = { minProj: 0, keepTeams: [], removeTeams: [], exposure: 1, n: 1 };
+    var pool = T7Opt.prepare(D.players, site, R.slate, base, effEdits()), byKey = {}, P = [];
+    var add = function (r) { if (byKey[r.key] != null) return; byKey[r.key] = P.length;
+      P.push({ key: r.key, team: r.team, proj: r.fpts != null ? r.fpts : r.proj, floor: r.floor, ceil: r.ceil, salary: r.salary, own: null, slots: r.slots || T7Opt.eligible(r.pos, site) }); };
+    pool.forEach(add);
+    var LU = R.lineups.slice(); GROUPS.cash.concat(GROUPS.gpp).forEach(function (lu) { LU.push(lu); });
+    var seen = {}, lus = [], sigs = [];
+    LU.forEach(function (lu) { var g = sigOf(lu); if (seen[g]) return; seen[g] = 1; lu.forEach(add); lus.push(lu.map(function (x) { return byKey[x.key]; })); sigs.push(g); });
+    // the field's ownership: projected ownership; without it, the pipeline's optimal % (a stand-in), else value
+    var src = "own", pk = {}; players().forEach(function (p) { pk[keyOf(p)] = p; });
+    P.forEach(function (q) { var p = pk[q.key]; q.own = p ? ownOf(p) : null; });
+    if (!P.some(function (q) { return q.own != null; })) {
+      src = "opt"; P.forEach(function (q) { var p = pk[q.key], o = p ? optOf(p) : null; q.own = o == null ? null : 100 * o; });
+      if (!P.some(function (q) { return q.own != null; })) {
+        src = "value"; var v = P.map(function (q) { return q.salary ? q.proj / (q.salary / 1000) : 0; }), m = v.reduce(function (a, b) { return a + b; }, 0) / v.length;
+        var sd = Math.sqrt(v.reduce(function (a, b) { return a + (b - m) * (b - m); }, 0) / v.length) || 1;
+        var w = v.map(function (x, i) { return Math.exp(1.4 * (x - m) / sd) * Math.max(0.2, P[i].proj); }), ws = w.reduce(function (a, b) { return a + b; }, 0);
+        P.forEach(function (q, i) { q.own = 100 * T7Opt.SLOTS[site].length * w[i] / ws; });
+      }
+    }
+    P.forEach(function (q) { if (q.own == null) q.own = 0.2; });
+    return { players: P, lineups: lus, sigs: sigs, src: src };
+  }
+  function simRun() {
+    if (simBusy || !simOk()) return;
+    var I = simInput(), size = +$("simsize").value, key = simKey(), small = window.innerWidth < 700 || (navigator.hardwareConcurrency || 4) <= 4;
+    var o = { players: I.players, slots: T7Opt.SLOTS[result.site], cap: T7Opt.CAP[result.site], lineups: I.lineups, contestSize: size,
+              sims: small ? 3000 : 5000, fieldSize: SIM_FIELD, seed: 37 };
+    simBusy = true; $("simgo").disabled = true; $("simbarp").hidden = false; $("simbarp").firstChild.style.width = "0";
+    simMsg("Simulating\u2026");
+    var done = function (r) {
+      simBusy = false; $("simgo").disabled = false; $("simbarp").hidden = true;
+      if (!r || r.error) { simMsg(r && r.error ? r.error : "The simulation didn\u2019t finish. Please try again."); return; }
+      var by = {}; r.lineups.forEach(function (s, i) { by[I.sigs[i]] = s; });
+      SIM = { key: key, by: by, size: size, sims: r.sims, field: r.field,
+              note: "Simulated " + r.sims.toLocaleString() + " contests of " + size.toLocaleString() + " entries against " + r.field.toLocaleString() + " field lineups built from " +
+                    (I.src === "own" ? "projected ownership." : I.src === "opt" ? "optimal % (this slate has no ownership projections yet, so the field is an estimate)." : "salary value (no ownership for this slate, so the field is a rough estimate).") };
+      track("simulate", { sport: "nba", site: result.site, lineups: I.lineups.length, size: size });
+      sortOptions(); simMsg();
+      if (LSORT === "build" || LSORT === "gpp") { LSORT = "s_top1"; $("lsort").value = "s_top1"; }
+      drawResults();
+    };
+    var prog = function (f) { $("simbarp").firstChild.style.width = Math.round(100 * f) + "%"; simMsg("Simulating\u2026 " + Math.round(100 * f) + "%"); };
+    try {
+      if (!simWorker) {
+        var src = T7SimFactory.toString() + "\nvar T7Sim = T7SimFactory();\nonmessage = function (m) { var o = m.data; o.onProgress = function (f) { postMessage({ prog: f }); };" +
+          " var r; try { r = T7Sim.run(o); } catch (e) { r = { error: String(e && e.message || e) }; } postMessage({ done: r }); };";
+        simWorker = new Worker(URL.createObjectURL(new Blob([src], { type: "text/javascript" })));
+      }
+      simWorker.onmessage = function (m) { if (m.data.prog != null) prog(m.data.prog); else done(m.data.done); };
+      simWorker.onerror = function () { simWorker = null; setTimeout(function () { var r; try { r = T7Sim.run(o); } catch (e) { r = { error: String(e.message || e) }; } done(r); }, 30); };
+      simWorker.postMessage(o);
+    } catch (e) {                                    // no background threads: run here (the page pauses a second or two)
+      setTimeout(function () { var r; try { r = T7Sim.run(o); } catch (e2) { r = { error: String(e2.message || e2) }; } done(r); }, 30);
+    }
+  }
+  $("simgo").addEventListener("click", simRun);
+  $("simsize").addEventListener("change", function () { if (SIM && SIM.key === simKey()) simRun(); });
+
   function card(lu, title, cls, pick) {
     var rw = !!result.rewind;
     var line2 = [hasAll(lu, "floor") ? "Floor <b>" + f1(tot(lu, "floor")) + "</b>" : "", hasAll(lu, "ceil") ? "Ceiling <b>" + f1(tot(lu, "ceil")) + "</b>" : "",
@@ -2303,6 +2583,7 @@ var T7New = (function () {
       (own ? ' \u00b7 <span title="Total projected GPP ownership of the 8 players">' + Math.round(tot(lu, "own")) + "% own</span>" : "") +
       (own ? (function () { var c = lu.filter(function (x) { return !!x.ct; }).length; return c ? ' \u00b7 <span title="Cash chalk plays in this lineup">' + c + " chalk</span>" : ""; })() : "") + "</span>" +
       (line2 ? '<span class="tots" title="Each total adds up the players\u2019 own numbers (floor = everyone has a bad night). Best for comparing lineups.">' + line2 + "</span>" : "") +
+      simLine(lu) +
       "</div><table>" +
       lu.map(function (x) {
         var out = E[x.key] && E[x.key].out;
@@ -2390,6 +2671,8 @@ var T7New = (function () {
     $("gtab").hidden = !nG && !grp;
     document.querySelectorAll("#gtab button").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.tab === rtab)); b.querySelector("b").textContent = GROUPS[b.dataset.tab].length; });
     $("rtab").hidden = !!R.savedOnly;
+    $("simbar").hidden = !simOk() || (rtab !== "lu" && rtab !== "cash" && rtab !== "gpp");   // [SIM]
+    if (!simBusy) simMsg();
     $("dl").textContent = grp ? "Download " + GNAME[rtab] + " (" + GROUPS[rtab].length + ")" : "Download all";
     $("dl").disabled = grp && !GROUPS[rtab].length;
     var pts = L.map(function (lu) { return tot(lu, "proj"); });
@@ -2498,6 +2781,9 @@ var T7New = (function () {
   $("dlf").addEventListener("click", function () { if (result) download(sortIdx(shownIdx()).map(function (i) { return result.lineups[i]; }), "filtered"); });
   $("lsort").addEventListener("change", function () { LSORT = this.value; showAll = false; drawResults(); });
   function sortOptions() {   // "Sort: actual" only when looking back at a finished night
+    var simOn = !!(SIM && SIM.key === simKey());
+    $("lsort").querySelectorAll("option[data-sim]").forEach(function (o) { o.hidden = !simOn; o.disabled = !simOn; });
+    if (!simOn && LSORT.indexOf("s_") === 0) { LSORT = "build"; $("lsort").value = "build"; }
     var ow = $("lsort").querySelector("option[data-own]"), hasOwnL = !!(result && result.lineups.some(function (lu) { return lu.some(function (x) { return x.own != null; }); }));
     if (ow) { ow.hidden = !hasOwnL; ow.disabled = !hasOwnL; if (!hasOwnL && LSORT === "own") { LSORT = "build"; $("lsort").value = "build"; } }
     var o = $("lsort").querySelector("option[data-rw]");
