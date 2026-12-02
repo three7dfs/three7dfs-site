@@ -1373,15 +1373,34 @@ var T7Acct = (function () {
       headers: Object.assign({ apikey: cfg.anon, "Content-Type": "application/json" }, token ? { Authorization: "Bearer " + token } : {}),
       body: body ? JSON.stringify(body) : undefined })
       .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) {
-        if (!r.ok) throw new Error(j.msg || j.error_description || j.message || "Sign-in service error (" + r.status + ")"); return j; }); });
+        if (!r.ok) { var er = new Error(j.msg || j.error_description || j.message || "Sign-in service error (" + r.status + ")"); er.status = r.status; throw er; } return j; }); });
   }
-  // a fresh access token (they last about an hour; the refresh token gets a new one)
+  // the sign-in service's address: from /api/me, remembered so a returning visitor's sign-in can be
+  // renewed before that check runs (without it, an expired hour-long token used to sign them out)
+  function config() {
+    if (cfg && cfg.sb && cfg.anon) return Promise.resolve(cfg);
+    var c = load("t7.cfg"); if (c && c.sb && c.anon) { cfg = Object.assign(cfg || {}, c); return Promise.resolve(cfg); }
+    return fetch("/api/me", { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (j) {
+      cfg = Object.assign(cfg || {}, { sb: j.sb, anon: j.anon }); store("t7.cfg", JSON.stringify({ sb: j.sb, anon: j.anon })); return cfg;
+    });
+  }
+  // a fresh access token (they last about an hour; the refresh token gets a new one, and the
+  // new pair replaces the old). One renewal at a time: a refresh token works only once.
+  var renewing = null;
   function token() {
     var s = load(KEY); if (!s) return Promise.resolve(null);
     if (s.exp && s.exp - 60 > Date.now() / 1000) return Promise.resolve(s.access_token);
-    if (!s.refresh_token || !cfg) { save(null); return Promise.resolve(null); }
-    return sb("token?grant_type=refresh_token", { refresh_token: s.refresh_token })
-      .then(function (j) { var v = save(j); return v && v.access_token; }, function () { save(null); return null; });
+    if (!s.refresh_token) { save(null); return Promise.resolve(null); }
+    if (renewing) return renewing;
+    renewing = config().then(function () {
+      return sb("token?grant_type=refresh_token", { refresh_token: s.refresh_token });
+    }).then(function (j) { var v = save(j); return v && v.access_token; }, function (e) {
+      // signed out only when the sign-in service says the sign-in is no good (expired, used, revoked);
+      // offline or a hiccup keeps it, to renew next time
+      if (e && e.status >= 400 && e.status < 500) { var now = load(KEY); if (now && now.refresh_token === s.refresh_token) save(null); }
+      return null;
+    }).then(function (t) { renewing = null; return t; });
+    return renewing;
   }
 
   function check(fresh) {
@@ -1391,12 +1410,13 @@ var T7Acct = (function () {
       return fetch("/api/me" + (fresh ? "?fresh=1" : ""), { cache: "no-store", headers: t ? { Authorization: "Bearer " + t } : {} });
     }).then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); }).then(function (j) {
       cfg = cfg || {}; cfg.sb = j.sb || cfg.sb; cfg.anon = j.anon || cfg.anon; cfg.pay = j.pay || ""; cfg.portal = j.portal || "";
+      if (cfg.sb && cfg.anon) store("t7.cfg", JSON.stringify({ sb: cfg.sb, anon: cfg.anon }));
       var keep = me.linkError;
       me = { paywall: !!j.paywall || test, signedIn: !!j.email, email: j.email || "", premium: !!j.premium, linkError: keep,
              free: j.free && !test ? j.free : null };
       if (justIn && j.signedIn) { justIn = false; track("sign_in", { premium: me.premium }); }
       store("t7.free", me.free ? JSON.stringify({ until: me.free.until, after: j.paywallAfter ? "1" : "0" }) : null);
-      if (sent && !j.signedIn) save(null);               // the saved sign-in is no longer valid
+      if (sent && !j.signedIn && j.tokenRejected !== false) save(null);   // the sign-in service rejected it (a hiccup keeps it)
       store(PKEY, me.premium ? JSON.stringify({ email: me.email, at: Date.now() }) : null);
       store("t7.paywall", j.paywall ? "1" : "0");
     }).catch(function () {
