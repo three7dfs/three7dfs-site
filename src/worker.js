@@ -76,7 +76,12 @@ async function me(request, env, ctx, url) {
 
   // who is this? Supabase checks the token, so it can't be faked from the browser
   const u = await fetch(env.SUPABASE_URL + "/auth/v1/user", { headers: { apikey: env.SUPABASE_ANON_KEY, Authorization: "Bearer " + token } });
-  if (!u.ok) return json(out);                     // expired or bad token: signed out
+  if (!u.ok) {                                     // expired or bad token: signed out
+    // tell the page whether Supabase REJECTED the sign-in (then it's forgotten) or just had a
+    // hiccup (then the page keeps it and tries again next visit)
+    out.tokenRejected = u.status >= 400 && u.status < 500 && u.status !== 429;
+    return json(out);
+  }
   const user = await u.json();
   const email = String(user.email || "").trim().toLowerCase();
   if (!email) return json(out);
