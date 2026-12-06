@@ -200,6 +200,12 @@ table.exp td.barc { width: 40%; }
 .slim { padding: 9px 14px; }
 .btn-line[aria-pressed="true"] { border-color: var(--mint); color: var(--mint); }
 
+/* [WEATHER] */
+table.pool td.wx { white-space: nowrap; font-size: .84rem; color: var(--muted); }
+table.pool td.wx.wx-bad, .wx-tag, .tots.wxl { color: var(--warn); }
+table.pool td.wx.wx-bad, .wx-tag { font-weight: 600; }
+.wx-tag { display: none; font-size: .76rem; margin-left: .35rem; white-space: nowrap; }
+
 /* stats */
 table.pool .stat { display: none; }
 body.stats-on table.pool .stat { display: table-cell; }
@@ -301,6 +307,7 @@ table.exp.ls tbody tr { cursor: default; }
   .row2 .fld { width: calc(50% - 7px); }
   .lus { grid-template-columns: minmax(0, 1fr); }
   table.pool .wide, table.pool .sal { display: none; }
+  .wx-tag { display: inline; }
   table.proj.pool td, table.proj.pool th button { padding-left: 3px; padding-right: 3px; }
   table.proj.pool td.l { min-width: 0; }
   table.pool td.l { min-width: 0; white-space: normal; }
@@ -601,6 +608,7 @@ body.free .prem-off { opacity: .45; pointer-events: none; }
                 <th><button type="button" data-sort="exp">Exp %</button></th>
                 <th title="Boost or suppress our projection"><button type="button" data-sort="boost">Boost</button></th>
                 <th class="wide"><button type="button" data-sort="v">Value</button></th>
+                <th class="wide" title="Kickoff forecast: temperature · chance of rain or snow · wind. Sorts by wind."><button type="button" data-sort="wx">Weather</button></th>
                 <th class="optc"><button type="button" data-sort="opt">Opt %</button></th>
                 <th class="stat"><button type="button" data-sort="rg">Range</button></th>
                 <th class="stat"><button type="button" data-sort="py">Pass yds</button></th>
@@ -612,7 +620,7 @@ body.free .prem-off { opacity: .45; pointer-events: none; }
                 <th class="stat"><button type="button" data-sort="recy">Rec yds</button></th>
                 <th class="stat"><button type="button" data-sort="rectd">Rec TD</button></th>
               </tr></thead>
-              <tbody id="rows"><tr><td colspan="19" class="empty">Loading…</td></tr></tbody>
+              <tbody id="rows"><tr><td colspan="20" class="empty">Loading…</td></tr></tbody>
             </table>
           </div>
         </div>
@@ -1348,6 +1356,9 @@ var T7Acct = (function () {
   var justIn = false;                                              // signed in just now (link or code): for GA
   var cfg = null, me = { paywall: false, signedIn: false, premium: false, email: "" }, ready = false, subs = [];
   var test = /[?&]premium-test\b/.test(location.search);          // owner testing before the paywall goes live
+  // [ANALYTICS] back from Stripe checkout: the Payment Link sends people to ...?subscribed=1
+  var backFromCheckout = /[?&]subscribed\b/.test(location.search);
+  if (backFromCheckout) try { history.replaceState(null, "", location.pathname + location.search.replace(/([?&])subscribed(=[^&]*)?&?/, "$1").replace(/[?&]$/, "") + location.hash); } catch (e) {}
   function store(k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} }
   function load(k) { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch (e) { return null; } }
   function track(name, params) { try { if (typeof window.gtag === "function") window.gtag("event", name, params || {}); } catch (e) {} }
@@ -1415,6 +1426,21 @@ var T7Acct = (function () {
       me = { paywall: !!j.paywall || test, signedIn: !!j.email, email: j.email || "", premium: !!j.premium, linkError: keep,
              free: j.free && !test ? j.free : null };
       if (justIn && j.signedIn) { justIn = false; track("sign_in", { premium: me.premium }); }
+      // [ANALYTICS] User-ID (account id, never the email); a brand-new account = sign_up; Premium
+      // confirmed after coming back from checkout = purchase. Each is sent once per account here.
+      if (j.signedIn && j.uid) { try { if (typeof window.gtag === "function") window.gtag("set", { user_id: j.uid }); } catch (e) {} }
+      if (j.signedIn && j.newAccount && j.uid && !load("t7.su." + j.uid)) { store("t7.su." + j.uid, "1"); track("sign_up", { method: "email" }); }
+      if (backFromCheckout && j.signedIn && j.premium) {
+        backFromCheckout = false;
+        var pk = "t7.purchase." + (j.uid || me.email);
+        if (!load(pk)) {
+          store(pk, String(Date.now()));
+          var ev = { currency: "USD", transaction_id: (j.uid || "member") + "-" + new Date().toISOString().slice(0, 10),
+                     items: [{ item_id: "premium", item_name: "Three7 Premium" }] };
+          if (j.price) { ev.value = +j.price; ev.items[0].price = +j.price; }
+          track("purchase", ev);
+        }
+      }
       store("t7.free", me.free ? JSON.stringify({ until: me.free.until, after: j.paywallAfter ? "1" : "0" }) : null);
       if (sent && !j.signedIn && j.tokenRejected !== false) save(null);   // the sign-in service rejected it (a hiccup keeps it)
       store(PKEY, me.premium ? JSON.stringify({ email: me.email, at: Date.now() }) : null);
@@ -1544,7 +1570,7 @@ var T7Acct = (function () {
   document.addEventListener("visibilitychange", function () { if (!document.hidden && ready && me.signedIn && !me.premium && me.paywall) check(true); });
 
   return {
-    start: function () { check(); },
+    start: function () { check(backFromCheckout); },          // back from checkout: ask Stripe fresh
     paid: function () { return !me.paywall || me.premium; },       // paywall off or free week = everyone gets everything
     free: function () { return me.free; },
     gated: function () { return ready && me.paywall && !me.premium; },
@@ -1932,10 +1958,47 @@ var T7New = (function () {
       case "lock": return r.e.lock ? 1 : 0; case "out": return r.e.out ? 1 : 0; case "n": return r.n;
       case "sal": return S.contest === "Tiers" ? -(+String(r.tier || "T9").slice(1)) : r.sal; case "p": return r.pj; case "exp": return r.e.exp == null || r.e.exp === "" ? -1 : +r.e.exp;
       case "boost": return +r.e.boost || 0; case "v": return r.v; case "opt": return r.opt;
-      case "rg": return r.x.c; case "act": return r.act; default: return STATK.indexOf(k) >= 0 ? r.p[k] : null;
+      case "rg": return r.x.c; case "act": return r.act; case "wx": return wxWind(wxOf(r.tm)); default: return STATK.indexOf(k) >= 0 ? r.p[k] : null;
     }
   }
   var STATK = ["py", "ptd", "int", "ry", "rtd", "rec", "recy", "rectd"];
+  // [WEATHER] kickoff forecast for the team's game (D.teams[tm].wx, National Weather Service)
+  function wxOf(tm) { var t = D && D.teams && D.teams[tm]; return t && t.wx ? t.wx : null; }
+  function wxWind(w) { return !w ? null : w.roof !== "open" ? 0 : w.w == null ? null : w.w; }
+  function wxBad(w) { return !!w && w.roof === "open" && w.t != null && (w.w >= 15 || w.pp >= 50 || /snow/i.test(w.sf || "")); }
+  function wxText(w) {
+    if (!w) return "";
+    if (w.roof === "dome") return "Dome";
+    if (w.roof === "retractable") return "Roof";
+    if (w.roof === "neutral") return "Neutral site";
+    if (w.t == null) return "\u2014";
+    return Math.round(w.t) + "\u00b0" + (w.pp != null ? " \u00b7 " + Math.round(w.pp) + "%" : "") + (w.w != null ? " \u00b7 " + Math.round(w.w) + " mph" : "");
+  }
+  function wxTip(w) {
+    if (!w) return "";
+    if (w.roof === "dome") return "Indoors";
+    if (w.roof === "retractable") return "Retractable roof";
+    if (w.roof === "neutral") return "Neutral-site game: no forecast";
+    if (w.t == null) return "Forecast appears about 6 days before kickoff";
+    return (w.sf ? w.sf + " \u00b7 " : "") + Math.round(w.t) + "\u00b0F" + (w.pp != null ? ", " + Math.round(w.pp) + "% chance of rain/snow" : "") + (w.w != null ? ", wind " + Math.round(w.w) + " mph" : "") + " at kickoff";
+  }
+  function wxShort(w) {   // phone tag: only what makes it rough
+    var b = [];
+    if (w.w >= 15) b.push("Wind " + Math.round(w.w));
+    if (/snow/i.test(w.sf || "")) b.push("Snow"); else if (w.pp >= 50) b.push("Rain " + Math.round(w.pp) + "%");
+    return b.join(" \u00b7 ");
+  }
+  function wxTag(w) { return wxBad(w) ? ' <span class="wx-tag" title="' + esc(wxTip(w)) + '">' + esc(wxShort(w)) + "</span>" : ""; }
+  // lineup card: the games in this lineup with rough weather (wind 15+ mph, 50%+ rain/snow, or snow)
+  function wxLine(lu) {
+    var seen = {}, out = [];
+    lu.forEach(function (x) {
+      var w = wxOf(x.team); if (!wxBad(w)) return;
+      var g = [x.team, x.opp || ""].sort().join("/"); if (seen[g]) return; seen[g] = 1;
+      out.push('<span title="' + esc(wxTip(w)) + '">' + esc(x.opp ? x.team + "/" + x.opp : x.team) + " " + esc(wxText(w)) + "</span>");
+    });
+    return out.join(" \u00b7 ");
+  }
   function f0(x) { return x == null || isNaN(x) ? "" : String(Math.round(x)); }
   function statCell(p, k) { var v = p[k]; if (v == null) return ""; return /y$/.test(k) ? f0(v) : f1(v); }
   function statLine(p) {   // phone: the stat line under the player
@@ -1973,7 +2036,7 @@ var T7New = (function () {
       return '<tr data-k="' + esc(r.key) + '"' + (e.out ? ' class="is-out"' : "") + ">" +
         '<td><button type="button" class="tg lk" data-a="lock" aria-pressed="' + !!e.lock + '" aria-label="Lock ' + esc(r.n) + '">' + LOCK + '</button></td>' +
         '<td><button type="button" class="tg ex" data-a="out" aria-pressed="' + !!e.out + '" aria-label="Leave out ' + esc(r.n) + '">\u2715</button></td>' +
-        '<td class="l"><span class="pn">' + esc(r.n) + badge + '</span><span class="pm">' + teamDot(r.tm) + esc(r.pos) + " \u00b7 " + esc(r.tm) + " vs " + esc(r.opp) + '<span class="msal"> \u00b7 ' + (S.contest === "Tiers" ? esc(r.tier || "") : STATC[S.contest] ? "" : money(r.sal)) + "</span>" + (r.opt != null ? '<span class="mopt"> \u00b7 opt ' + Math.round(100 * r.opt) + "%</span>" : "") +
+        '<td class="l"><span class="pn">' + esc(r.n) + badge + '</span><span class="pm">' + teamDot(r.tm) + esc(r.pos) + " \u00b7 " + esc(r.tm) + " vs " + esc(r.opp) + wxTag(wxOf(r.tm)) + '<span class="msal"> \u00b7 ' + (S.contest === "Tiers" ? esc(r.tier || "") : STATC[S.contest] ? "" : money(r.sal)) + "</span>" + (r.opt != null ? '<span class="mopt"> \u00b7 opt ' + Math.round(100 * r.opt) + "%</span>" : "") +
           (!S.night && r.x && r.x.d0 != null ? ' <span class="d0 ' + (r.x.d0 > 0 ? "u" : "d") + '" title="Projection ' + (r.x.d0 > 0 ? "up " : "down ") + Math.abs(r.x.d0).toFixed(1) + ' pts since the first update this week (see What changed on the projections page)">' + (r.x.d0 > 0 ? "\u25B2" : "\u25BC") + Math.abs(r.x.d0).toFixed(1) + "</span>" : "") + (S.night ? '<span class="mact"> \u00b7 ' + (r.act == null ? "\u2013" : f1(r.act)) + " actual</span>" : "") + "</span>" +
           "</td>" +
         '<td class="num sal">' + (S.contest === "Tiers" ? esc(r.tier || "") : STATC[S.contest] ? "\u2013" : money(r.sal) + (r.csal ? '<span class="pm">' + (S.site === "dk" ? "CPT " : "MVP ") + money(r.csal) + "</span>" : "")) + "</td>" +
@@ -1983,12 +2046,13 @@ var T7New = (function () {
         '<td><select class="ctl bsel' + (b > 0 ? " up" : b < 0 ? " dn" : "") + '" data-a="boost" aria-label="Boost or suppress ' + esc(r.n) + '">' +
           BOOSTS.map(function (v) { return '<option value="' + v + '"' + (v === b ? " selected" : "") + ">" + (v > 0 ? "+" + v + "%" : v < 0 ? "\u2212" + (-v) + "%" : "\u2013") + "</option>"; }).join("") + "</select></td>" +
         '<td class="wide num">' + (r.v == null ? "" : r.v.toFixed(2) + "x") + "</td>" +
+        '<td class="wide wx' + (wxBad(wxOf(r.tm)) ? " wx-bad" : "") + '" title="' + esc(wxTip(wxOf(r.tm))) + '">' + esc(wxText(wxOf(r.tm))) + "</td>" +
         '<td class="optc num">' + (r.opt == null ? "\u2013" : Math.round(100 * r.opt) + "%") + "</td>" +
         '<td class="stat">' + (r.x.f == null ? "" : f1(r.x.f) + "\u2013" + f1(r.x.c)) + "</td>" +
         STATK.map(function (c) { return '<td class="stat num">' + statCell(p, c) + "</td>"; }).join("") +
         "</tr>" +
-        '<tr class="srow"><td colspan="19">' + [r.x.f == null ? "" : f1(r.x.f) + "\u2013" + f1(r.x.c) + " range", statLine(p)].filter(Boolean).join(" \u00b7 ") + "</td></tr>";
-    }).join("") : '<tr><td colspan="19" class="empty">' + (S.pos === "*" ? "No changes yet." : "No players match.") + "</td></tr>";
+        '<tr class="srow"><td colspan="20">' + [r.x.f == null ? "" : f1(r.x.f) + "\u2013" + f1(r.x.c) + " range", statLine(p)].filter(Boolean).join(" \u00b7 ") + "</td></tr>";
+    }).join("") : '<tr><td colspan="20" class="empty">' + (S.pos === "*" ? "No changes yet." : "No players match.") + "</td></tr>";
     var all = rowData(), nE = all.filter(function (r) { return edited(r.e); }).length;
     $("count").textContent = rows.length + " of " + all.length + " players" + (nE ? " \u00b7 " + nE + " changed" : "");
     $("sum-pool").textContent = all.length + " players" + (nE ? " \u00b7 " + nE + " changed" : "") + (ago() ? " \u00b7 " + ago() : "");
@@ -2393,6 +2457,7 @@ var T7New = (function () {
     return '<div class="card lu' + (cls ? " " + cls : "") + (nosal ? " nosal" : "") + '"><div class="card-bar"><span class="card-title">' + title + '</span><span class="card-note num">' +
       fp(tot(lu, "proj")) + (result.contest === "TotalYards" ? " yds" : td ? " TDs" : " proj") + (rw ? ' \u00b7 <span class="actv">' + (anyAct(lu) ? f1(tot(lu, "act")) : "\u2013") + " actual</span>" : "") + (nosal ? "" : " \u00b7 " + money(tot(lu, "salary"))) + "</span>" +
       (line2 ? '<span class="tots" title="Each total adds up the players\u2019 own numbers (floor = everyone has a bad night). Best for comparing lineups.">' + line2 + "</span>" : "") +
+      (wxLine(lu) ? '<span class="tots wxl" title="Games in this lineup with rough weather at kickoff (wind 15+ mph, 50%+ chance of rain or snow, or snow)">Weather ' + wxLine(lu) + "</span>" : "") +
       (stackLine(lu) ? '<span class="tots stk" title="QB stack: the QB with his own team\u2019s RB / WR / TE, and bring-back players from the other team">Stack ' + stackLine(lu) + "</span>" : "") +
       "</div><table>" +
       lu.map(function (x) {
@@ -2724,7 +2789,7 @@ var T7New = (function () {
     });
   }).catch(function () {
     $("meta").textContent = "Couldn't load this week's projections. Refresh to try again.";
-    $("rows").innerHTML = '<tr><td colspan="19" class="empty">No projections loaded.</td></tr>';
+    $("rows").innerHTML = '<tr><td colspan="20" class="empty">No projections loaded.</td></tr>';
   });
 })();
 </script>
