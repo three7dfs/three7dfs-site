@@ -723,7 +723,7 @@ body.free .prem-off { opacity: .45; pointer-events: none; }
           </div>
           <select class="ctl lsort" id="lsort" aria-label="Sort lineups">
             <option value="build">Sort: build order</option><option value="proj">Sort: projection</option>
-            <option value="ceil">Sort: ceiling</option><option value="floor">Sort: floor</option><option value="avg">Sort: average</option><option value="own" data-own>Sort: ownership (lowest)</option><option value="cash">Sort: cash score</option><option value="gpp">Sort: GPP score</option>
+            <option value="ceil">Sort: ceiling</option><option value="floor">Sort: floor</option><option value="avg">Sort: average</option><option value="own" data-own>Sort: ownership (lowest)</option><option value="cash" title="Highest projected lineups first: what tested best for cash">Sort: cash (projection)</option><option value="gpp">Sort: GPP score</option>
             <option value="s_top1" data-sim hidden disabled>Sort: sim top 1%</option><option value="s_win" data-sim hidden disabled>Sort: sim win odds</option><option value="s_cash" data-sim hidden disabled>Sort: sim cash %</option>
             <option value="act" data-rw>Sort: actual</option>
           </select>
@@ -2475,7 +2475,9 @@ var T7Sim = T7SimFactory();
   function gppScore(lu) { return tot(lu, "ceil") - (lu.some(function (x) { return x.own != null; }) ? 0.1 * tot(lu, "own") : 0); }
   // [PICKS] cash score: floor plus 2 pts per cash chalk player (counting up to 5) - safe, and with the field
   function chalkN(lu) { return Math.min(5, lu.filter(function (x) { return !!x.ct; }).length); }
-  function cashScore(lu) { return tot(lu, "floor") + 2 * chalkN(lu); }
+  // [CASH] cash score = projection (floor only breaks exact ties). Our backtests: plain projection beat the old
+  // floor + chalk formula for cash, both for single lineups and when picking from many. Ownership plays no part.
+  function cashScore(lu) { return tot(lu, "proj") + 0.001 * tot(lu, "floor"); }
   function cmpL(a, b) {
     if (LSORT.indexOf("s_") === 0) {                                            // [SIM] best odds first
       var k = LSORT.slice(2), sa = simStats(a), sb = simStats(b);
@@ -2500,8 +2502,7 @@ var T7Sim = T7SimFactory();
     if (L.length < 5 || !L.every(function (lu) { return hasAll(lu, "floor") && hasAll(lu, "ceil"); })) return P;
     var top = Math.max.apply(null, L.map(function (lu) { return tot(lu, "proj"); }));
     var all = L.map(function (lu, i) { return i; });
-    all.filter(function (i) { return tot(L[i], "proj") >= top - 3; })
-       .sort(function (a, b) { return cashScore(L[b]) - cashScore(L[a]) || a - b; })
+    all.sort(function (a, b) { return cashScore(L[b]) - cashScore(L[a]) || a - b; })   // [CASH] the 2 highest projected
        .slice(0, 2).forEach(function (i) { P[i] = "cash"; });
     all.filter(function (i) { return !P[i]; }).sort(function (a, b) { return gppScore(L[b]) - gppScore(L[a]) || a - b; })
        .slice(0, Math.max(1, Math.round(L.length * 0.2))).forEach(function (i) { P[i] = "gpp"; });
@@ -2658,7 +2659,7 @@ var T7Sim = T7SimFactory();
         var gb = function (g) { var on = inGroup(g, lu); return '<button type="button" class="gb" data-g="' + g + '" data-sig="' + sig + '" aria-pressed="' + on + '">' +
           (on ? "\u2713 " : "+ ") + GNAME[g] + "</button>"; };
         return '<div class="lu-foot">' + gb("cash") + gb("gpp") +
-          (pick ? '<span class="pick pick-' + pick + '" title="' + (pick === "cash" ? "Suggested for cash: near the top projection, best floor, most Core plays" :
+          (pick ? '<span class="pick pick-' + pick + '" title="' + (pick === "cash" ? "Suggested for cash: among the highest projected lineups (what tested best for cash)" :
                   "Suggested for GPPs: high ceiling for its ownership") + '">' + GNAME[pick] + " pick</span>" : "") + "</div>";
       })()) + "</div>";
   }
