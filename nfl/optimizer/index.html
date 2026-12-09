@@ -473,7 +473,7 @@ body.free .prem-off { opacity: .45; pointer-events: none; }
   table.pool, table.pool thead, table.pool tbody { display: block; }
   table.pool thead { position: sticky; top: 0; z-index: 2; background: var(--navy); }
   table.pool thead tr, table.pool tr[data-k] {
-    display: grid; grid-template-columns: 34px 34px minmax(0, 1fr) 3.4rem 3.4rem 3.9rem; column-gap: 6px; align-items: center; padding: 0 10px; }
+    display: grid; grid-template-columns: 34px 34px minmax(0, 1fr) 3.3rem 3.1rem 3.1rem 3.8rem; column-gap: 6px; align-items: center; padding: 0 10px; }
   table.pool thead th { position: static; border-bottom: 0; background: transparent; }
   table.pool thead { border-bottom: 1px solid var(--line); }
   table.pool thead th button { padding: 9px 0 !important; text-align: center; font-size: .78rem; }
@@ -486,6 +486,7 @@ body.free .prem-off { opacity: .45; pointer-events: none; }
   table.pool tr[data-k] td:nth-child(5) { grid-column: 4; grid-row: 2; }
   table.pool tr[data-k] td:nth-child(7) { grid-column: 5; grid-row: 2; }
   table.pool tr[data-k] td:nth-child(8) { grid-column: 6; grid-row: 2; }
+  table.pool tr[data-k] td:nth-child(9) { grid-column: 7; grid-row: 2; }   /* [MIN EXP] Min % is cell 8, Boost moved to 9 */
   table.pool .pn { font-size: .98rem; overflow-wrap: normal; }
   table.pool .pm { font-size: .84rem; }
   table.pool input.ctl { width: 100%; box-sizing: border-box; padding: 7px 3px; }
@@ -494,17 +495,16 @@ body.free .prem-off { opacity: .45; pointer-events: none; }
   body.stats-on table.pool tr.srow { display: block; border-bottom: 1px solid var(--line); }
   body.stats-on table.pool tr.srow td { display: block; padding: 0 10px 10px !important; }
   body.stats-on table.pool tr[data-k] { border-bottom: 0; padding-bottom: 6px; }
-  /* [OWNERSHIP] Own % sits in the empty spot of the control row; its header takes the Player header's place */
-  body.has-own table.pool thead th.l { display: none; }
-  body.has-own table.pool thead th.ownc { grid-column: 3; grid-row: 1; }
-  body.has-own table.pool thead th.ownc button { text-align: left !important; }
-  body.has-own table.pool tr[data-k] td.ownc { grid-column: 3; grid-row: 2; text-align: left; font-size: .86rem; padding-left: 2px !important; }
+  /* [OWNERSHIP] on phones Own % goes in the player's details line ([MIN EXP] the control row needed the room for Min %) */
+  body.has-own table.pool thead th.ownc, body.has-own table.pool tr[data-k] td.ownc { display: none; }
+  table.pool thead th.l { visibility: hidden; }                       /* the name sits on its own line above the controls */
+  .mown { display: inline; }
   /* projections pages: narrower name column so Value fits */
   table.proj:not(.pool) td.l { min-width: 7.6rem; }
   table.proj:not(.pool) td, table.proj:not(.pool) th button { padding-left: 6px; padding-right: 6px; }
 }
 @media (max-width: 380px) {           /* small phones (iPhone SE / mini) */
-  table.pool thead tr, table.pool tr[data-k] { grid-template-columns: 30px 30px minmax(0, 1fr) 3.1rem 3.1rem 3.6rem; column-gap: 5px; padding-left: 8px; padding-right: 8px; }
+  table.pool thead tr, table.pool tr[data-k] { grid-template-columns: 30px 30px minmax(0, 1fr) 3rem 2.8rem 2.8rem 3.5rem; column-gap: 4px; padding-left: 8px; padding-right: 8px; }
   table.pool thead th.l { visibility: hidden; }                       /* no room for a "Player" label there */
   table.pool thead th button { font-size: .72rem; }
   .tg { width: 30px; }
@@ -720,7 +720,7 @@ body.free .prem-off { opacity: .45; pointer-events: none; }
           </div>
           <select class="ctl lsort" id="lsort" aria-label="Sort lineups">
             <option value="build">Sort: build order</option><option value="proj">Sort: projection</option>
-            <option value="ceil">Sort: ceiling</option><option value="floor">Sort: floor</option><option value="avg">Sort: average</option><option value="own" data-own hidden disabled>Sort: ownership (lowest)</option><option value="cash">Sort: cash score</option><option value="gpp">Sort: GPP score</option>
+            <option value="ceil">Sort: ceiling</option><option value="floor">Sort: floor</option><option value="avg">Sort: average</option><option value="own" data-own hidden disabled>Sort: ownership (lowest)</option><option value="cash" title="Highest projected lineups first: what tested best for cash">Sort: cash (projection)</option><option value="gpp">Sort: GPP score</option>
             <option value="act" data-rw>Sort: actual</option>
           </select>
           <div class="dl-btns">
@@ -2381,7 +2381,9 @@ var T7New = (function () {
   function gppScore(lu) { return tot(lu, "ceil") - (lu.some(function (x) { return x.own != null; }) ? 0.1 * tot(lu, "own") : 0); }
   // [PICKS] cash score: floor plus 2 pts per cash chalk player (counting up to 5) - safe, and with the field
   function chalkN(lu) { return Math.min(5, lu.filter(function (x) { return !!x.ct; }).length); }
-  function cashScore(lu) { return tot(lu, "floor") + 2 * chalkN(lu); }
+  // [CASH] cash score = projection (floor only breaks exact ties). Our backtests: plain projection beat the old
+  // floor + chalk formula for cash, both for single lineups and when picking from many. Ownership plays no part.
+  function cashScore(lu) { return tot(lu, "proj") + 0.001 * tot(lu, "floor"); }
   function cmpL(a, b) {
     if (LSORT === "own") return tot(a, "own") - tot(b, "own");                 // lowest owned first
     if (LSORT === "gpp") return gppScore(b) - gppScore(a);
@@ -2402,8 +2404,7 @@ var T7New = (function () {
     if (L.length < 5 || !L.every(function (lu) { return hasAll(lu, "floor") && hasAll(lu, "ceil"); })) return P;
     var top = Math.max.apply(null, L.map(function (lu) { return tot(lu, "proj"); }));
     var all = L.map(function (lu, i) { return i; });
-    all.filter(function (i) { return tot(L[i], "proj") >= top - 3; })
-       .sort(function (a, b) { return cashScore(L[b]) - cashScore(L[a]) || a - b; })
+    all.sort(function (a, b) { return cashScore(L[b]) - cashScore(L[a]) || a - b; })   // [CASH] the 2 highest projected
        .slice(0, 2).forEach(function (i) { P[i] = "cash"; });
     all.filter(function (i) { return !P[i]; }).sort(function (a, b) { return gppScore(L[b]) - gppScore(L[a]) || a - b; })
        .slice(0, Math.max(1, Math.round(L.length * 0.2))).forEach(function (i) { P[i] = "gpp"; });
@@ -2471,7 +2472,7 @@ var T7New = (function () {
         var gb = function (g) { var on = inGroup(g, lu); return '<button type="button" class="gb" data-g="' + g + '" data-sig="' + sig + '" aria-pressed="' + on + '">' +
           (on ? "\u2713 " : "+ ") + GNAME[g] + "</button>"; };
         return '<div class="lu-foot">' + gb("cash") + gb("gpp") +
-          (pick ? '<span class="pick pick-' + pick + '" title="' + (pick === "cash" ? "Suggested for cash: near the top projection, best floor" :
+          (pick ? '<span class="pick pick-' + pick + '" title="' + (pick === "cash" ? "Suggested for cash: among the highest projected lineups (what tested best for cash)" :
                   "Suggested for GPPs: highest ceiling") + '">' + GNAME[pick] + " pick</span>" : "") + "</div>";
       })()) + "</div>";
   }
