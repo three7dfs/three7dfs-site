@@ -315,7 +315,10 @@ table.pool .ownc { display: none; }
 body.has-own table.pool .ownc { display: table-cell; }
 table.pool td.ownc { color: var(--soft); }
 .b-chalk { color: var(--field); background: var(--sky); border: 1px solid var(--sky); }
-.b-lev { color: var(--mint); background: transparent; border: 1px solid var(--mint); }   /* [MIN EXP] leverage play */
+/* [FILTERS] Own <= / Value >= */
+.fbox { display: inline-flex; align-items: center; gap: 6px; color: var(--soft); font-size: .9rem; white-space: nowrap; }
+.fbox[hidden] { display: none; }
+.fbox input.fnum { width: 4.6rem; }
 table.exp td.own { color: var(--soft); }
 table.exp td.own.over { color: var(--mint); }       /* you're above the field on him */
 table.pool .ownl { display: none; }
@@ -584,11 +587,12 @@ body.free .prem-off { opacity: .45; pointer-events: none; }
             <button type="button" data-pos="SF" aria-pressed="false">SF</button>
             <button type="button" data-pos="PF" aria-pressed="false">PF</button>
             <button type="button" data-pos="C" aria-pressed="false">C</button>
-            <button type="button" data-pos="L" aria-pressed="false" id="poslev" hidden title="Our top 3 values at 4.5x+ with under 15% projected ownership">Leverage</button>
             <button type="button" data-pos="*" aria-pressed="false">Changed</button>
           </div>
           <select class="ctl" id="pteam" aria-label="Team"><option value="">All teams</option></select>
           <input class="ctl search" id="q" type="search" placeholder="Search players" autocomplete="off">
+          <label class="fbox" id="fownw" hidden title="Show players at or under this projected ownership">Own &le; <input class="ctl fnum" id="fown" type="number" min="0" max="100" step="5" inputmode="decimal" placeholder="any" aria-label="Show players at or under this projected ownership %">%</label>
+          <label class="fbox" title="Show players at or above this projected value (points per $1K of salary)">Value &ge; <input class="ctl fnum" id="fval" type="number" min="0" step="0.5" inputmode="decimal" placeholder="any" aria-label="Show players at or above this projected value">x</label>
           <button type="button" class="btn btn-line slim" id="stats" aria-pressed="false">Show stats</button>
           <button type="button" class="btn btn-line slim" id="reset">Reset changes</button>
           <span class="tool-more">
@@ -605,7 +609,7 @@ body.free .prem-off { opacity: .45; pointer-events: none; }
         </div>
         <div class="card">
           <div class="card-bar"><span class="card-title">Player pool</span><span class="card-note">Proj, Max % and Min % are yours to change · blank = ours</span></div>
-          <p class="own-legend" id="ownleg" hidden><b>Own %</b> = projected GPP ownership · <span class="badge b-chalk">Chalk</span> our projected top 12 cash-game plays · <span class="badge b-lev">Leverage</span> our top 3 values at 4.5x+ with under 15% projected ownership. Set a <b>Min %</b> to make sure they're in enough lineups.</p>
+          <p class="own-legend" id="ownleg" hidden><b>Own %</b> = projected GPP ownership · <span class="badge b-chalk">Chalk</span> our projected top 12 cash-game plays · <b>Min %</b> = fewest lineups a player must be in. Tip: filter <b>Own &le;</b> and <b>Value &ge;</b> to find low-owned value plays.</p>
           <div class="scroll pool-scroll">
             <table class="proj pool">
               <thead><tr>
@@ -2056,16 +2060,7 @@ var T7Sim = T7SimFactory();
 
   // ---------- player pool ----------
   function edited(e) { return e && (e.lock || e.out || e.boost || (e.proj != null && e.proj !== "") || (e.exp != null && e.exp !== "") || (e.mn != null && e.mn !== "")); }
-  // [MIN EXP] leverage plays: the 3 best projected values among players at 4.5x+ (15+ pts) and under 15% projected ownership,
-  // the rule the backtest tested. A flag only; Min % is the member's call.
-  var LEV = {};
-  function levSet(all) {
-    LEV = {};
-    if (isX()) return;
-    all.filter(function (r) { return r.own != null && r.own < 15 && r.pj >= 15 && r.v != null && r.v >= 4.5 && !r.e.out; })
-       .sort(function (a, b) { return b.v - a.v; }).slice(0, 3).forEach(function (r) { LEV[r.key] = 1; });
-  }
-  function isLev(r) { return !!LEV[r.key]; }
+
   function rowData() {
     return players().map(function (p) {
       var x = p[S.site], e = E[keyOf(p)] || {}, en = entry(p), sal = en.sal, base = upProj(p, baseProj(p));
@@ -2084,11 +2079,12 @@ var T7Sim = T7SimFactory();
     }
   }
   function render() {
-    levSet(rowData());
-    if (S.pos === "L" && !slateHasOwn()) { S.pos = ""; document.querySelectorAll("#pos button").forEach(function (x) { x.setAttribute("aria-pressed", String(x.dataset.pos === "")); }); }   // [MIN EXP] no ownership: no Leverage filter
+    var hasOwnF = slateHasOwn();
     var rows = rowData().filter(function (r) {
       if (S.pos === "*") { if (!edited(r.e)) return false; }
-      else if (S.pos === "L") { if (!isLev(r)) return false; }
+      // [FILTERS] Own <= x% and Value >= x (find low-owned value plays without tagging anyone)
+      if (S.fown != null && hasOwnF && (r.own == null || r.own > S.fown)) return false;
+      if (S.fval != null && (r.v == null || r.v < S.fval)) return false;
       else if (S.pos && r.pos.split("/").indexOf(S.pos) < 0) return false;
       if (S.team && r.tm !== S.team) return false;
       if (S.q && r.n.toLowerCase().indexOf(S.q) < 0 && r.tm.toLowerCase() !== S.q) return false;
@@ -2103,7 +2099,7 @@ var T7Sim = T7SimFactory();
     document.body.classList.toggle("has-opt", slateHasOpt());
     var hasOwn = slateHasOwn(); document.body.classList.toggle("has-own", hasOwn);
     $("ownleg").hidden = !hasOwn;
-    $("poslev").hidden = !hasOwn;
+    $("fownw").hidden = !hasOwn;
     document.querySelector('table.pool th button[data-sort="mn"]').closest("th").hidden = isX();
     if (S.sort === "own" && !hasOwn) S.sort = "p";
     showUpbar();
@@ -2114,8 +2110,7 @@ var T7Sim = T7SimFactory();
       var inj = String(r.inj || "").toLowerCase();
       var badge = (/^out|^o$/.test(inj) ? ' <span class="badge b-out">OUT</span>' :
                    /quest|doubt|gtd|game.time|probable|^q$|^d$/.test(inj) ? ' <span class="badge b-q">' + esc(String(r.inj).replace("Game Time Decision", "GTD")) + "</span>" : "") +
-                  (r.p.st ? ' <span class="badge b-st' + (r.p.cf ? ' cf" title="Confirmed starter' : '" title="Expected starter (lineup not confirmed yet)') + '">Starter</span>' : "") + tierTag(r.ct) +
-                  (isLev(r) ? ' <span class="badge b-lev" title="Leverage: projected ' + r.v.toFixed(1) + 'x value at ' + r.own.toFixed(1) + '% projected ownership. Consider a Min % so he\'s in enough lineups.">Leverage</span>' : "");
+                  (r.p.st ? ' <span class="badge b-st' + (r.p.cf ? ' cf" title="Confirmed starter' : '" title="Expected starter (lineup not confirmed yet)') + '">Starter</span>' : "") + tierTag(r.ct);
       return '<tr data-k="' + esc(r.key) + '"' + (e.out ? ' class="is-out"' : "") + ">" +
         '<td><button type="button" class="tg lk" data-a="lock" aria-pressed="' + !!e.lock + '" aria-label="Lock ' + esc(r.n) + '">' + LOCK + '</button></td>' +
         '<td><button type="button" class="tg ex" data-a="out" aria-pressed="' + !!e.out + '" aria-label="Leave out ' + esc(r.n) + '">\u2715</button></td>' +
@@ -2183,6 +2178,9 @@ var T7Sim = T7SimFactory();
     render();
   });
   $("q").addEventListener("input", function () { S.q = this.value.trim().toLowerCase(); render(); });
+  ["fown", "fval"].forEach(function (id) {   // [FILTERS]
+    $(id).addEventListener("input", function () { var v = this.value.trim(); S[id] = v === "" || isNaN(+v) ? null : +v; render(); });
+  });
   $("pteam").addEventListener("change", function () { S.team = this.value; render(); });
   // ---------- [UPLOAD] my projections, template, table download ----------
   function csvCell(x) { x = x == null ? "" : String(x); return /[",\n]/.test(x) ? '"' + x.replace(/"/g, '""') + '"' : x; }
