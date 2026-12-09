@@ -315,6 +315,7 @@ table.pool .ownc { display: none; }
 body.has-own table.pool .ownc { display: table-cell; }
 table.pool td.ownc { color: var(--soft); }
 .b-chalk { color: var(--field); background: var(--sky); border: 1px solid var(--sky); }
+.b-lev { color: var(--mint); background: transparent; border: 1px solid var(--mint); }   /* [MIN EXP] leverage play */
 table.exp td.own { color: var(--soft); }
 table.exp td.own.over { color: var(--mint); }       /* you're above the field on him */
 table.pool .ownl { display: none; }
@@ -322,6 +323,7 @@ table.pool .ownl { display: none; }
 .own-legend b { color: var(--soft); font-weight: 600; }
 .own-legend .badge { margin-left: 2px; }
 .mopt { display: none; }
+.mown { display: none; }
 .tool-more { display: inline-flex; flex-wrap: wrap; gap: 8px; }
 .upbar { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; margin: 0 0 12px; padding: 10px 14px; border: 1px dashed var(--sky); border-radius: 8px; color: var(--soft); font-size: .92rem; }
 .upbar .upw { display: inline-flex; align-items: center; gap: 8px; }
@@ -480,7 +482,7 @@ body.free .prem-off { opacity: .45; pointer-events: none; }
   table.pool, table.pool thead, table.pool tbody { display: block; }
   table.pool thead { position: sticky; top: 0; z-index: 2; background: var(--navy); }
   table.pool thead tr, table.pool tr[data-k] {
-    display: grid; grid-template-columns: 34px 34px minmax(0, 1fr) 3.4rem 3.4rem 3.9rem; column-gap: 6px; align-items: center; padding: 0 10px; }
+    display: grid; grid-template-columns: 34px 34px minmax(0, 1fr) 3.3rem 3.1rem 3.1rem 3.8rem; column-gap: 6px; align-items: center; padding: 0 10px; }
   table.pool thead th { position: static; border-bottom: 0; background: transparent; }
   table.pool thead { border-bottom: 1px solid var(--line); }
   table.pool thead th button { padding: 9px 0 !important; text-align: center; font-size: .78rem; }
@@ -493,6 +495,7 @@ body.free .prem-off { opacity: .45; pointer-events: none; }
   table.pool tr[data-k] td:nth-child(5) { grid-column: 4; grid-row: 2; }
   table.pool tr[data-k] td:nth-child(7) { grid-column: 5; grid-row: 2; }
   table.pool tr[data-k] td:nth-child(8) { grid-column: 6; grid-row: 2; }
+  table.pool tr[data-k] td:nth-child(9) { grid-column: 7; grid-row: 2; }   /* [MIN EXP] Min % is cell 8, Boost moved to 9 */
   table.pool .pn { font-size: .98rem; overflow-wrap: normal; }
   table.pool .pm { font-size: .84rem; }
   table.pool input.ctl { width: 100%; box-sizing: border-box; padding: 7px 3px; }
@@ -501,17 +504,16 @@ body.free .prem-off { opacity: .45; pointer-events: none; }
   body.stats-on table.pool tr.srow { display: block; border-bottom: 1px solid var(--line); }
   body.stats-on table.pool tr.srow td { display: block; padding: 0 10px 10px !important; }
   body.stats-on table.pool tr[data-k] { border-bottom: 0; padding-bottom: 6px; }
-  /* [OWNERSHIP] Own % sits in the empty spot of the control row; its header takes the Player header's place */
-  body.has-own table.pool thead th.l { display: none; }
-  body.has-own table.pool thead th.ownc { grid-column: 3; grid-row: 1; }
-  body.has-own table.pool thead th.ownc button { text-align: left !important; }
-  body.has-own table.pool tr[data-k] td.ownc { grid-column: 3; grid-row: 2; text-align: left; font-size: .86rem; padding-left: 2px !important; }
+  /* [OWNERSHIP] on phones Own % goes in the player's details line ([MIN EXP] the control row needed the room for Min %) */
+  body.has-own table.pool thead th.ownc, body.has-own table.pool tr[data-k] td.ownc { display: none; }
+  table.pool thead th.l { visibility: hidden; }                       /* the name sits on its own line above the controls */
+  .mown { display: inline; }
   /* projections pages: narrower name column so Value fits */
   table.proj:not(.pool) td.l { min-width: 7.6rem; }
   table.proj:not(.pool) td, table.proj:not(.pool) th button { padding-left: 6px; padding-right: 6px; }
 }
 @media (max-width: 380px) {           /* small phones (iPhone SE / mini) */
-  table.pool thead tr, table.pool tr[data-k] { grid-template-columns: 30px 30px minmax(0, 1fr) 3.1rem 3.1rem 3.6rem; column-gap: 5px; padding-left: 8px; padding-right: 8px; }
+  table.pool thead tr, table.pool tr[data-k] { grid-template-columns: 30px 30px minmax(0, 1fr) 3rem 2.8rem 2.8rem 3.5rem; column-gap: 4px; padding-left: 8px; padding-right: 8px; }
   table.pool thead th.l { visibility: hidden; }                       /* no room for a "Player" label there */
   table.pool thead th button { font-size: .72rem; }
   .tg { width: 30px; }
@@ -582,6 +584,7 @@ body.free .prem-off { opacity: .45; pointer-events: none; }
             <button type="button" data-pos="SF" aria-pressed="false">SF</button>
             <button type="button" data-pos="PF" aria-pressed="false">PF</button>
             <button type="button" data-pos="C" aria-pressed="false">C</button>
+            <button type="button" data-pos="L" aria-pressed="false" id="poslev" hidden title="Our top 3 values at 4.5x+ with under 15% projected ownership">Leverage</button>
             <button type="button" data-pos="*" aria-pressed="false">Changed</button>
           </div>
           <select class="ctl" id="pteam" aria-label="Team"><option value="">All teams</option></select>
@@ -601,8 +604,8 @@ body.free .prem-off { opacity: .45; pointer-events: none; }
           <button type="button" class="clear" id="upx">Remove upload</button>
         </div>
         <div class="card">
-          <div class="card-bar"><span class="card-title">Player pool</span><span class="card-note">Proj and Exp % are yours to change · blank = ours</span></div>
-          <p class="own-legend" id="ownleg" hidden><b>Own %</b> = projected GPP ownership · <span class="badge b-chalk">Chalk</span> our projected top 12 cash-game plays</p>
+          <div class="card-bar"><span class="card-title">Player pool</span><span class="card-note">Proj, Max % and Min % are yours to change · blank = ours</span></div>
+          <p class="own-legend" id="ownleg" hidden><b>Own %</b> = projected GPP ownership · <span class="badge b-chalk">Chalk</span> our projected top 12 cash-game plays · <span class="badge b-lev">Leverage</span> our top 3 values at 4.5x+ with under 15% projected ownership. Set a <b>Min %</b> to make sure they're in enough lineups.</p>
           <div class="scroll pool-scroll">
             <table class="proj pool">
               <thead><tr>
@@ -612,7 +615,8 @@ body.free .prem-off { opacity: .45; pointer-events: none; }
                 <th class="sal"><button type="button" data-sort="sal">Salary</button></th>
                 <th><button type="button" data-sort="p">Proj</button></th>
                 <th class="act"><button type="button" data-sort="act">Actual</button></th>
-                <th><button type="button" data-sort="exp">Exp %</button></th>
+                <th title="Most lineups this player can be in (blank = Global Exposure)"><button type="button" data-sort="exp">Max %</button></th>
+                <th title="Fewest lineups this player must be in. Classic contests only."><button type="button" data-sort="mn">Min %</button></th>
                 <th title="Boost or suppress our projection"><button type="button" data-sort="boost">Boost</button></th>
                 <th class="wide"><button type="button" data-sort="v">Value</button></th>
                 <th class="optc"><button type="button" data-sort="opt">Opt %</button></th>
@@ -828,16 +832,17 @@ var T7Opt = (function () {
       if (proj == null || isNaN(proj)) return;
       all.push({ key: key, name: p.n, team: p.tm, opp: p.opp, game: gameKey(p.tm, p.opp), pos: x.pos,
                  id: x.id ? x.id[slate] : null, salary: +x.sl[slate], proj: Math.round(proj * 10) / 10,
-                 floor: x.f, ceil: x.c, avg: x.a, act: x.act,
+                 floor: x.f, ceil: x.c, boom: x.b, avg: x.a, act: x.act,
                  own: x.ow && x.ow[slate] != null ? +x.ow[slate] : null,        // [OWNERSHIP] projected GPP ownership %
                  ct: x.ct && x.ct[slate] ? x.ct[slate] : "",                    //   and cash tier (Core / Likely)
                  lock: !!e.lock, out: !!e.out, boost: Math.max(-90, Math.min(100, +e.boost || 0)),
-                 exp: e.exp != null && e.exp !== "" && !isNaN(+e.exp) ? Math.max(0, Math.min(1, +e.exp / 100)) : null });
+                 exp: e.exp != null && e.exp !== "" && !isNaN(+e.exp) ? Math.max(0, Math.min(1, +e.exp / 100)) : null,
+                 minExp: e.mn != null && e.mn !== "" && !isNaN(+e.mn) && +e.mn > 0 ? Math.max(0, Math.min(1, +e.mn / 100)) : null });   // [MIN EXP]
     });
     var keep = s.keepTeams || [], remove = s.removeTeams || [];
     var pool = all.filter(function (r) {
       if (r.out && !r.lock) return false;                                     // Exclude
-      if (!r.lock && !(r.proj > s.minProj)) return false;                     // Min Proj (locks always in)
+      if (!r.lock && !r.minExp && !(r.proj > s.minProj)) return false;        // Min Proj (locks and Min % players always in)
       if (keep.length && keep.indexOf(r.team) < 0 && !r.lock) return false;   // Keep Teams
       if (remove.indexOf(r.team) >= 0) return false;                          // Remove Teams
       return eligible(r.pos, site).length > 0;
@@ -845,11 +850,12 @@ var T7Opt = (function () {
     pool.forEach(function (r) {
       r.fpts = r.proj * (1 + r.boost / 100);                                    // Boost / Suppress (e.g. +15%, -30%)
       r.cap = r.lock ? 1 : (r.exp != null ? r.exp : s.exposure);
+      if (r.minExp && r.cap < r.minExp) r.cap = r.minExp;                     // [MIN EXP] a minimum above the cap raises the cap
       r.slots = eligible(r.pos, site);
     });
     pool.sort(function (a, b) { return b.fpts - a.fpts; });
     var kept = 0;
-    pool = pool.filter(function (r) { if (r.lock || r.exp != null) return true; kept++; return kept <= POOL_MAX; });
+    pool = pool.filter(function (r) { if (r.lock || r.exp != null || r.minExp) return true; kept++; return kept <= POOL_MAX; });
     return pool;
   }
 
@@ -924,10 +930,15 @@ var T7Opt = (function () {
     var capCount = pool.map(function (r) { return r.cap > 0 ? Math.max(1, Math.floor(r.cap * L + 1e-9)) : 0; });
     var minUnique = Math.max(1, Math.min(s.minUnique || 1, R));
 
+    // [MIN EXP] Min %: once the lineups left only just cover a player's minimum, he's put in each of them.
+    // If that can't make a valid lineup (salary, positions, other minimums), the minimum is dropped for that one.
+    var minCount = pool.map(function (r) { return r.minExp ? Math.min(L, Math.ceil(r.minExp * L - 1e-9)) : 0; });
+    var forced = [];
     async function solve(ban, fpts) {
       var obj = {}; pool.forEach(function (r, p) { obj[X[p]] = Math.round(fpts[p] * 1e4) / 1e4; });
       var ub = {}; Object.keys(ban).forEach(function (p) { ub[X[p]] = 0; });
-      var res = await solver({ obj: obj, rows: rows.concat(cuts), bins: X.concat(aux), ub: ub });
+      var fr = forced.filter(function (p) { return !ban[p]; }).map(function (p) { var c = {}; c[X[p]] = 1; return { c: c, op: ">=", rhs: 1 }; });
+      var res = await solver({ obj: obj, rows: fr.length ? rows.concat(cuts, fr) : rows.concat(cuts), bins: X.concat(aux), ub: ub });
       if (!res.ok) return null;
       var picked = []; pool.forEach(function (r, p) { if (res.x[X[p]] > 0.5) picked.push(p); });
       return picked.length === R ? picked : null;
@@ -936,7 +947,9 @@ var T7Opt = (function () {
     for (var i = 1; i <= L; i++) {
       var fpts = pool.map(function (r) { return s.random > 0 ? r.fpts * Math.max(1 + gauss(rnd) * s.random / 100, 0) : r.fpts; });
       var banSet = {}; banned.forEach(function (p) { banSet[p] = 1; });
+      forced = []; minCount.forEach(function (m, p) { if (m && m - used[p] >= L - i + 1) forced.push(p); });
       var picked = await solve(banSet, fpts);
+      if (!picked && forced.length) { forced = []; picked = await solve(banSet, fpts); }   // [MIN EXP] can't fit them all this time
       // coach's rolling rule can leave nothing (lineup 1 = 100% of 1 lineup); fall back to the plain cap
       if (!picked) {
         var atCap = {}, diff = false;
@@ -954,7 +967,7 @@ var T7Opt = (function () {
       lineups.push(owner.map(function (p, j) {
         var r = pool[p];
         return { slot: LABEL[slots[j]] || slots[j], key: r.key, name: r.name, id: r.id, team: r.team, opp: r.opp,
-                 game: r.game, salary: r.salary, proj: r.proj, pos: r.pos, floor: r.floor, ceil: r.ceil, avg: r.avg, act: r.act, own: r.own, ct: r.ct };
+                 game: r.game, salary: r.salary, proj: r.proj, pos: r.pos, floor: r.floor, ceil: r.ceil, boom: r.boom, avg: r.avg, act: r.act, own: r.own, ct: r.ct };
       }));
       if (opts.onProgress) await opts.onProgress(i, L);
       // later lineups need at least minUnique players not in this one
@@ -999,7 +1012,7 @@ var T7Opt = (function () {
                  ids: { u: z.u ? z.u[0] : null, c: z.c ? z.c[0] : (spec.capSal && z.u ? z.u[0] : null) },
                  sal: { u: z.u ? +z.u[1] || 0 : 0, c: z.c ? +z.c[1] || 0 : (spec.capSal && z.u ? Math.round((+z.u[1] || 0) * spec.capSal) : 0) },
                  salary: z.u ? +z.u[1] || 0 : 0, proj: Math.round(proj * 10) / 10,
-                 floor: tp ? null : x.f, ceil: tp ? null : x.c, avg: tp ? p.pavg : x.a, act: tp ? p.apts : x.act,
+                 floor: tp ? null : x.f, ceil: tp ? null : x.c, boom: tp ? null : x.b, avg: tp ? p.pavg : x.a, act: tp ? p.apts : x.act,
                  lock: !!e.lock, out: !!e.out, boost: Math.max(-90, Math.min(100, +e.boost || 0)),
                  exp: e.exp != null && e.exp !== "" && !isNaN(+e.exp) ? Math.max(0, Math.min(1, +e.exp / 100)) : null });
     });
@@ -1096,7 +1109,7 @@ var T7Opt = (function () {
       lineups.push(picked.map(function (v) {
         var r = pool[v.p], m = v.m, sc = function (x) { return x == null || Array.isArray(x) ? null : x * m; };
         return { slot: v.t, key: r.key, name: r.name, id: v.id, team: r.team, opp: r.opp, game: r.game, pos: r.pos,
-                 salary: v.sal, proj: Math.round(r.proj * m * 10) / 10, floor: sc(r.floor), ceil: sc(r.ceil), avg: sc(r.avg), act: sc(r.act) };
+                 salary: v.sal, proj: Math.round(r.proj * m * 10) / 10, floor: sc(r.floor), ceil: sc(r.ceil), boom: sc(r.boom), avg: sc(r.avg), act: sc(r.act) };
       }));
       if (opts.onProgress) await opts.onProgress(i, L);
       var cu = {};
@@ -1324,6 +1337,9 @@ var T7Acct = (function () {
   var justIn = false;                                              // signed in just now (link or code): for GA
   var cfg = null, me = { paywall: false, signedIn: false, premium: false, email: "" }, ready = false, subs = [];
   var test = /[?&]premium-test\b/.test(location.search);          // owner testing before the paywall goes live
+  // [ANALYTICS] back from Stripe checkout: the Payment Link sends people to ...?subscribed=1
+  var backFromCheckout = /[?&]subscribed\b/.test(location.search);
+  if (backFromCheckout) try { history.replaceState(null, "", location.pathname + location.search.replace(/([?&])subscribed(=[^&]*)?&?/, "$1").replace(/[?&]$/, "") + location.hash); } catch (e) {}
   function store(k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} }
   function load(k) { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch (e) { return null; } }
   function track(name, params) { try { if (typeof window.gtag === "function") window.gtag("event", name, params || {}); } catch (e) {} }
@@ -1391,6 +1407,21 @@ var T7Acct = (function () {
       me = { paywall: !!j.paywall || test, signedIn: !!j.email, email: j.email || "", premium: !!j.premium, linkError: keep,
              free: j.free && !test ? j.free : null };
       if (justIn && j.signedIn) { justIn = false; track("sign_in", { premium: me.premium }); }
+      // [ANALYTICS] User-ID (account id, never the email); a brand-new account = sign_up; Premium
+      // confirmed after coming back from checkout = purchase. Each is sent once per account here.
+      if (j.signedIn && j.uid) { try { if (typeof window.gtag === "function") window.gtag("set", { user_id: j.uid }); } catch (e) {} }
+      if (j.signedIn && j.newAccount && j.uid && !load("t7.su." + j.uid)) { store("t7.su." + j.uid, "1"); track("sign_up", { method: "email" }); }
+      if (backFromCheckout && j.signedIn && j.premium) {
+        backFromCheckout = false;
+        var pk = "t7.purchase." + (j.uid || me.email);
+        if (!load(pk)) {
+          store(pk, String(Date.now()));
+          var ev = { currency: "USD", transaction_id: (j.uid || "member") + "-" + new Date().toISOString().slice(0, 10),
+                     items: [{ item_id: "premium", item_name: "Three7 Premium" }] };
+          if (j.price) { ev.value = +j.price; ev.items[0].price = +j.price; }
+          track("purchase", ev);
+        }
+      }
       store("t7.free", me.free ? JSON.stringify({ until: me.free.until, after: j.paywallAfter ? "1" : "0" }) : null);
       if (sent && !j.signedIn && j.tokenRejected !== false) save(null);   // the sign-in service rejected it (a hiccup keeps it)
       store(PKEY, me.premium ? JSON.stringify({ email: me.email, at: Date.now() }) : null);
@@ -1520,7 +1551,7 @@ var T7Acct = (function () {
   document.addEventListener("visibilitychange", function () { if (!document.hidden && ready && me.signedIn && !me.premium && me.paywall) check(true); });
 
   return {
-    start: function () { check(); },
+    start: function () { check(backFromCheckout); },          // back from checkout: ask Stripe fresh
     paid: function () { return !me.paywall || me.premium; },       // paywall off or free week = everyone gets everything
     free: function () { return me.free; },
     gated: function () { return ready && me.paywall && !me.premium; },
@@ -2024,7 +2055,17 @@ var T7Sim = T7SimFactory();
   $("steams").addEventListener("click", function (e) { var b = e.target.closest("button"); if (!b) return; toggleIn(T.st, b.dataset.t); saveSlate(); drawTeams(); });
 
   // ---------- player pool ----------
-  function edited(e) { return e && (e.lock || e.out || e.boost || (e.proj != null && e.proj !== "") || (e.exp != null && e.exp !== "")); }
+  function edited(e) { return e && (e.lock || e.out || e.boost || (e.proj != null && e.proj !== "") || (e.exp != null && e.exp !== "") || (e.mn != null && e.mn !== "")); }
+  // [MIN EXP] leverage plays: the 3 best projected values among players at 4.5x+ (15+ pts) and under 15% projected ownership,
+  // the rule the backtest tested. A flag only; Min % is the member's call.
+  var LEV = {};
+  function levSet(all) {
+    LEV = {};
+    if (isX()) return;
+    all.filter(function (r) { return r.own != null && r.own < 15 && r.pj >= 15 && r.v != null && r.v >= 4.5 && !r.e.out; })
+       .sort(function (a, b) { return b.v - a.v; }).slice(0, 3).forEach(function (r) { LEV[r.key] = 1; });
+  }
+  function isLev(r) { return !!LEV[r.key]; }
   function rowData() {
     return players().map(function (p) {
       var x = p[S.site], e = E[keyOf(p)] || {}, en = entry(p), sal = en.sal, base = upProj(p, baseProj(p));
@@ -2037,13 +2078,17 @@ var T7Sim = T7SimFactory();
     switch (k) {
       case "lock": return r.e.lock ? 1 : 0; case "out": return r.e.out ? 1 : 0; case "n": return r.n;
       case "sal": return S.contest === "Tiers" ? -(+String(r.tier || "T9").slice(1)) : r.sal; case "p": return r.pj; case "exp": return r.e.exp == null || r.e.exp === "" ? -1 : +r.e.exp;
+      case "mn": return r.e.mn == null || r.e.mn === "" ? -1 : +r.e.mn;
       case "boost": return +r.e.boost || 0; case "v": return r.v; case "opt": return r.opt; case "own": return r.own;
       case "rg": return r.x.c; case "act": return r.act; case "min": case "pts": case "reb": case "ast": case "tpm": case "stl": case "blk": case "tov": return r.p[k];
     }
   }
   function render() {
+    levSet(rowData());
+    if (S.pos === "L" && !slateHasOwn()) { S.pos = ""; document.querySelectorAll("#pos button").forEach(function (x) { x.setAttribute("aria-pressed", String(x.dataset.pos === "")); }); }   // [MIN EXP] no ownership: no Leverage filter
     var rows = rowData().filter(function (r) {
       if (S.pos === "*") { if (!edited(r.e)) return false; }
+      else if (S.pos === "L") { if (!isLev(r)) return false; }
       else if (S.pos && r.pos.split("/").indexOf(S.pos) < 0) return false;
       if (S.team && r.tm !== S.team) return false;
       if (S.q && r.n.toLowerCase().indexOf(S.q) < 0 && r.tm.toLowerCase() !== S.q) return false;
@@ -2058,6 +2103,8 @@ var T7Sim = T7SimFactory();
     document.body.classList.toggle("has-opt", slateHasOpt());
     var hasOwn = slateHasOwn(); document.body.classList.toggle("has-own", hasOwn);
     $("ownleg").hidden = !hasOwn;
+    $("poslev").hidden = !hasOwn;
+    document.querySelector('table.pool th button[data-sort="mn"]').closest("th").hidden = isX();
     if (S.sort === "own" && !hasOwn) S.sort = "p";
     showUpbar();
     var hs = document.querySelector('table.pool th button[data-sort="sal"]'), hp = document.querySelector('table.pool th button[data-sort="p"]');
@@ -2067,17 +2114,19 @@ var T7Sim = T7SimFactory();
       var inj = String(r.inj || "").toLowerCase();
       var badge = (/^out|^o$/.test(inj) ? ' <span class="badge b-out">OUT</span>' :
                    /quest|doubt|gtd|game.time|probable|^q$|^d$/.test(inj) ? ' <span class="badge b-q">' + esc(String(r.inj).replace("Game Time Decision", "GTD")) + "</span>" : "") +
-                  (r.p.st ? ' <span class="badge b-st' + (r.p.cf ? ' cf" title="Confirmed starter' : '" title="Expected starter (lineup not confirmed yet)') + '">Starter</span>' : "") + tierTag(r.ct);
+                  (r.p.st ? ' <span class="badge b-st' + (r.p.cf ? ' cf" title="Confirmed starter' : '" title="Expected starter (lineup not confirmed yet)') + '">Starter</span>' : "") + tierTag(r.ct) +
+                  (isLev(r) ? ' <span class="badge b-lev" title="Leverage: projected ' + r.v.toFixed(1) + 'x value at ' + r.own.toFixed(1) + '% projected ownership. Consider a Min % so he\'s in enough lineups.">Leverage</span>' : "");
       return '<tr data-k="' + esc(r.key) + '"' + (e.out ? ' class="is-out"' : "") + ">" +
         '<td><button type="button" class="tg lk" data-a="lock" aria-pressed="' + !!e.lock + '" aria-label="Lock ' + esc(r.n) + '">' + LOCK + '</button></td>' +
         '<td><button type="button" class="tg ex" data-a="out" aria-pressed="' + !!e.out + '" aria-label="Leave out ' + esc(r.n) + '">\u2715</button></td>' +
-        '<td class="l"><span class="pn">' + esc(r.n) + badge + '</span><span class="pm">' + teamDot(r.tm) + esc(r.pos) + " \u00b7 " + esc(r.tm) + " " + (r.home ? "vs" : "@") + " " + esc(r.opp) + '<span class="msal"> \u00b7 ' + (S.contest === "Tiers" ? esc(r.tier || "") : S.contest === "TotalPoints" ? "" : money(r.sal)) + "</span>" + (r.opt != null ? '<span class="mopt"> \u00b7 opt ' + Math.round(100 * r.opt) + "%</span>" : "") +
+        '<td class="l"><span class="pn">' + esc(r.n) + badge + '</span><span class="pm">' + teamDot(r.tm) + esc(r.pos) + " \u00b7 " + esc(r.tm) + " " + (r.home ? "vs" : "@") + " " + esc(r.opp) + '<span class="msal"> \u00b7 ' + (S.contest === "Tiers" ? esc(r.tier || "") : S.contest === "TotalPoints" ? "" : money(r.sal)) + "</span>" + (r.opt != null ? '<span class="mopt"> \u00b7 opt ' + Math.round(100 * r.opt) + "%</span>" : "") + (r.own != null ? '<span class="mown"> \u00b7 ' + r.own.toFixed(1) + "% own</span>" : "") +
           (!S.night && r.x && r.x.d0 != null ? ' <span class="d0 ' + (r.x.d0 > 0 ? "u" : "d") + '" title="Projection ' + (r.x.d0 > 0 ? "up " : "down ") + Math.abs(r.x.d0).toFixed(1) + ' pts since the first update today (see What changed on the projections page)">' + (r.x.d0 > 0 ? "\u25B2" : "\u25BC") + Math.abs(r.x.d0).toFixed(1) + "</span>" : "") + (S.night ? '<span class="mact"> \u00b7 ' + (r.act == null ? "\u2013" : f1(r.act)) + " actual</span>" : "") + "</span>" +
           "</td>" +
         '<td class="num sal">' + (S.contest === "Tiers" ? esc(r.tier || "") : S.contest === "TotalPoints" ? "\u2013" : money(r.sal) + (r.csal ? '<span class="pm">' + (S.site === "dk" ? "CPT " : "MVP ") + money(r.csal) + "</span>" : "")) + "</td>" +
         '<td><input class="ctl num' + (e.proj != null && e.proj !== "" ? " set" : r.up ? " up" : "") + '" data-a="proj" type="number" step="0.5" min="0" inputmode="decimal" placeholder="' + f1(r.base) + '" value="' + (e.proj == null ? "" : esc(e.proj)) + '" aria-label="Projection for ' + esc(r.n) + '"></td>' +
         '<td class="act num">' + (r.act == null ? "\u2013" : f1(r.act)) + "</td>" +
-        '<td><input class="ctl num' + (e.exp != null && e.exp !== "" ? " set" : "") + '" data-a="exp" type="number" step="5" min="0" max="100" inputmode="numeric" placeholder="' + gx + '" value="' + (e.exp == null ? "" : esc(e.exp)) + '" aria-label="Exposure for ' + esc(r.n) + '"></td>' +
+        '<td><input class="ctl num' + (e.exp != null && e.exp !== "" ? " set" : "") + '" data-a="exp" type="number" step="5" min="0" max="100" inputmode="numeric" placeholder="' + gx + '" value="' + (e.exp == null ? "" : esc(e.exp)) + '" aria-label="Max exposure for ' + esc(r.n) + '"></td>' +
+        (isX() ? "" : '<td><input class="ctl num' + (e.mn != null && e.mn !== "" ? " set" : "") + '" data-a="mn" type="number" step="5" min="0" max="100" inputmode="numeric" placeholder="\u2013" value="' + (e.mn == null ? "" : esc(e.mn)) + '" aria-label="Minimum exposure for ' + esc(r.n) + '"></td>') +
         '<td><select class="ctl bsel' + (b > 0 ? " up" : b < 0 ? " dn" : "") + '" data-a="boost" aria-label="Boost or suppress ' + esc(r.n) + '">' +
           BOOSTS.map(function (v) { return '<option value="' + v + '"' + (v === b ? " selected" : "") + ">" + (v > 0 ? "+" + v + "%" : v < 0 ? "\u2212" + (-v) + "%" : "\u2013") + "</option>"; }).join("") + "</select></td>" +
         '<td class="wide num">' + (r.v == null ? "" : r.v.toFixed(2) + "x") + "</td>" +
@@ -2086,9 +2135,9 @@ var T7Sim = T7SimFactory();
         '<td class="stat">' + f1(r.x.f) + "\u2013" + f1(r.x.c) + "</td>" +
         ["min", "pts", "reb", "ast", "tpm", "stl", "blk", "tov"].map(function (c) { return '<td class="stat num">' + (c === "min" ? (p.min == null ? "" : Math.round(p.min)) : f1(p[c])) + "</td>"; }).join("") +
         "</tr>" +
-        '<tr class="srow"><td colspan="20">' + f1(r.x.f) + "\u2013" + f1(r.x.c) + " range \u00b7 " + (p.min == null ? "" : Math.round(p.min) + " min \u00b7 ") +
+        '<tr class="srow"><td colspan="21">' + f1(r.x.f) + "\u2013" + f1(r.x.c) + " range \u00b7 " + (p.min == null ? "" : Math.round(p.min) + " min \u00b7 ") +
           f1(p.pts) + " pts \u00b7 " + f1(p.reb) + " reb \u00b7 " + f1(p.ast) + " ast \u00b7 " + f1(p.tpm) + " 3pm \u00b7 " + f1(p.stl) + " stl \u00b7 " + f1(p.blk) + " blk \u00b7 " + f1(p.tov) + " to</td></tr>";
-    }).join("") : '<tr><td colspan="20" class="empty">' + (S.pos === "*" ? "No changes yet." : "No players match.") + "</td></tr>";
+    }).join("") : '<tr><td colspan="21" class="empty">' + (S.pos === "*" ? "No changes yet." : "No players match.") + "</td></tr>";
     var all = rowData(), nE = all.filter(function (r) { return edited(r.e); }).length;
     $("count").textContent = rows.length + " of " + all.length + " players" + (nE ? " \u00b7 " + nE + " changed" : "");
     $("sum-pool").textContent = all.length + " players" + (nE ? " \u00b7 " + nE + " changed" : "") + (ago() ? " \u00b7 " + ago() : "");
@@ -2115,7 +2164,8 @@ var T7Sim = T7SimFactory();
     var k = i.closest("tr").dataset.k, v = i.value.trim();
     if (i.dataset.a === "boost") { setEdit(k, "boost", +v || 0); render(); return; }
     if (v !== "" && isNaN(+v)) v = "";
-    if (i.dataset.a === "exp" && v !== "") v = String(clamp(+v, 0, 100));
+    if ((i.dataset.a === "exp" || i.dataset.a === "mn") && v !== "") v = String(clamp(+v, 0, 100));
+    if (i.dataset.a === "mn" && v === "0") v = "";
     if (i.dataset.a === "proj" && v !== "") v = String(Math.max(0, +v));
     setEdit(k, i.dataset.a, v);
     render();
@@ -2380,7 +2430,7 @@ var T7Sim = T7SimFactory();
       sortOptions();                                   // "Sort: ownership" only when these lineups have it
       showAll = false; F = [];
       msg(r.stopped ? "Built " + r.lineups.length + " of " + s.n + " lineups: the settings didn't allow more (try raising exposure or loosening locks and stacks)."
-                    : "Built " + r.lineups.length + " lineup" + (r.lineups.length === 1 ? "" : "s") + " in " + ((Date.now() - t0) / 1000).toFixed(1) + "s." + (note ? " " + note : ""));
+                    : "Built " + r.lineups.length + " lineup" + (r.lineups.length === 1 ? "" : "s") + " in " + ((Date.now() - t0) / 1000).toFixed(1) + "s." + (note ? " " + note : "") + minShort(r.lineups, X ? {} : EE));
       track("build_lineups", { sport: "nba", site: S.site, contest: contest, lineups: r.lineups.length, rewind: !!S.night });
       if (S.night) return bestPossible().then(function (bl) { result.best = bl; return r; });
       return r;
@@ -2394,6 +2444,17 @@ var T7Sim = T7SimFactory();
     }).then(function () { busy = false; $("go").disabled = false; $("bar").hidden = true; });
   }
   $("go").addEventListener("click", build);
+  // [MIN EXP] players whose Min % couldn't be reached (salary, positions or other minimums got in the way)
+  function minShort(L, ed) {
+    if (!L.length) return "";
+    var short = [];
+    Object.keys(ed).forEach(function (k) {
+      var e = ed[k]; if (!e || e.mn == null || e.mn === "" || e.out) return;
+      var got = L.filter(function (lu) { return lu.some(function (x) { return x.key === k; }); }).length, want = Math.ceil(+e.mn / 100 * L.length - 1e-9);
+      if (got < want) short.push(k.split("|")[0] + " " + Math.round(100 * got / L.length) + "% (Min " + e.mn + "%)");
+    });
+    return short.length ? " Min % not reached for " + short.join(", ") + ": lower another Min % or loosen salary and stack rules." : "";
+  }
   // [REWIND] the best lineup anyone could have built that night: everyone at his actual score, site rules only
   function bestPossible() {
     var ed = {}, base = {};
@@ -2575,6 +2636,7 @@ var T7Sim = T7SimFactory();
   function card(lu, title, cls, pick) {
     var rw = !!result.rewind;
     var line2 = [hasAll(lu, "floor") ? "Floor <b>" + f1(tot(lu, "floor")) + "</b>" : "", hasAll(lu, "ceil") ? "Ceiling <b>" + f1(tot(lu, "ceil")) + "</b>" : "",
+                 hasAll(lu, "boom") ? "Boom <b>" + f1(tot(lu, "boom")) + "</b>" : "",
                  hasAll(lu, "avg") ? "Avg <b>" + f1(tot(lu, "avg")) + "</b>" : ""].filter(Boolean).join(" \u00b7 ");
     var nosal = result.contest === "Tiers" || result.contest === "TotalPoints";
     var own = lu.some(function (x) { return x.own != null; });
@@ -2854,7 +2916,7 @@ var T7Sim = T7SimFactory();
     });
   }).catch(function () {
     $("meta").textContent = "Couldn't load tonight's projections. Refresh to try again.";
-    $("rows").innerHTML = '<tr><td colspan="20" class="empty">No projections loaded.</td></tr>';
+    $("rows").innerHTML = '<tr><td colspan="21" class="empty">No projections loaded.</td></tr>';
   });
 })();
 </script>
