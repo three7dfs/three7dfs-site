@@ -1,1 +1,27 @@
+# Three7 DFS - every crawler is welcome on every page.
+# Search engines, AI search and AI assistants are named explicitly so it's clear they're allowed.
+
+User-agent: *
+Allow: /
+
+# Search engines
+User-agent: Googlebot
+User-agent: Bingbot
+User-agent: Applebot
+User-agent: DuckDuckBot
+Allow: /
+
+# AI search and assistants (ChatGPT, Perplexity, Claude, Gemini)
+User-agent: OAI-SearchBot
+User-agent: ChatGPT-User
+User-agent: GPTBot
+User-agent: PerplexityBot
+User-agent: Perplexity-User
+User-agent: Claude-SearchBot
+User-agent: Claude-User
+User-agent: ClaudeBot
+User-agent: Google-Extended
+User-agent: Applebot-Extended
+Allow: /
+
 Sitemap: https://three7dfs.com/sitemap.xml
