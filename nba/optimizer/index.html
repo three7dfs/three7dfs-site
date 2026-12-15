@@ -521,6 +521,38 @@ body.free .prem-off { opacity: .45; pointer-events: none; }
   table.pool thead th button { font-size: .72rem; }
   .tg { width: 30px; }
 }
+
+/* [PANELS] panels stand apart from the page: lighter fill, firmer edge, tinted header bar, more room between them */
+:root { --navy: #1F2A3C; --line: #2C3A50; --edge: #34445C; --bar: #26344A; }
+.card, .panel, .accsum, .acct { border-color: var(--edge); }
+.card-bar, .chg > summary { background: var(--bar); }
+.chg { margin-bottom: 22px; }
+.card + .card, .card + .chg, .chg + .card { margin-top: 22px; }
+.panel + .panel { margin-top: 20px; }
+.today .card, .steps .panel, .sports .panel, .plans .panel, .tiles .card, .grid .card { margin-top: 0; }   /* side-by-side panels stay level */
+.sec { padding-bottom: 36px; }
+
+/* [ACCOUNT TOP] sign-in / account top-right in the header; plan bar right under the header */
+.nav .wrap > .nav-links { margin-left: auto; }
+.acct-top { display: flex; align-items: center; }
+.acct-top[hidden] { display: none; }
+.acct-me { position: relative; }
+.acct-me > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 8px; padding: 7px 12px; border: 1px solid var(--edge, var(--line)); border-radius: 8px; color: var(--chalk); font-size: .92rem; }
+.acct-me > summary::-webkit-details-marker { display: none; }
+.acct-me > summary .acct-em { max-width: 13rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--soft); }
+.acct-me > summary .acct-pro, .acct-me > summary .acct-free { margin: 0; }
+.acct-menu { position: absolute; right: 0; top: calc(100% + 8px); z-index: 30; min-width: 230px; background: var(--navy); border: 1px solid var(--edge, var(--line)); border-radius: 10px; padding: 8px; display: flex; flex-direction: column; gap: 2px; }
+.acct-menu .acct-full { color: var(--muted); font-size: .85rem; padding: 6px 10px 8px; border-bottom: 1px solid var(--line); margin-bottom: 4px; overflow-wrap: anywhere; }
+.acct-menu .acct-a { text-align: left; padding: 8px 10px; text-decoration: none; border-radius: 6px; }
+.acct-menu .acct-a:hover { background: var(--bar, var(--line)); color: var(--chalk); }
+.acct-bar { margin-top: 14px; }
+.acct-bar .acct { margin-top: 0; }
+@media (max-width: 760px) {
+  .acct-me > summary .acct-em { display: none; }
+  .acct-top .btn.slim { padding: 7px 12px; }
+  .nav .wrap { gap: 10px; }
+  .acct-top { margin-left: auto; }
+}
 </style>
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-3T435K36YH"></script>
 <script>window.dataLayer = window.dataLayer || []; function gtag(){dataLayer.push(arguments);} gtag("js", new Date()); gtag("config", "G-3T435K36YH");</script>
@@ -540,6 +572,7 @@ body.free .prem-off { opacity: .45; pointer-events: none; }
       <li><details class="dd"><summary>MLB</summary>
         <ul><li><a href="https://mlb.three7dfs.com">MLB Optimizer</a></li></ul></details></li>
     </ul>
+    <div class="acct-top" id="acct-top" hidden></div>
     <details class="nav-menu">
       <summary>Menu</summary>
       <ul class="nav-links">
@@ -554,12 +587,12 @@ body.free .prem-off { opacity: .45; pointer-events: none; }
 </header>
 
 <main>
+  <div class="wrap acct-bar"><div class="acct" id="acct" hidden></div></div>
   <section class="head wrap" aria-labelledby="page-h">
     <p class="eyebrow">Three7 DFS</p>
     <h1 id="page-h">NBA lineup optimizer</h1>
     <p class="head-meta" id="meta">Loading tonight's projections…</p>
     <p class="head-lede">Our projections, your settings: lock, exclude, boost or edit any player, set exposures and stacks, and build up to 150 lineups.</p>
-    <div class="acct" id="acct" hidden></div>
   </section>
 
   <section class="wrap sec" aria-label="Site and slate">
@@ -1456,29 +1489,27 @@ var T7Acct = (function () {
   }
   function upgradeUrl() { return cfg && cfg.pay ? cfg.pay + (me.email ? (cfg.pay.indexOf("?") < 0 ? "?" : "&") + "prefilled_email=" + encodeURIComponent(me.email) : "") : ""; }
   function draw() {
+    drawTop();                            // [ACCOUNT TOP] header button, whatever the bar does
     var el = document.getElementById("acct"); if (!el) return;
     el.hidden = !ready || (!me.paywall && !me.free);
     if (el.hidden) return;
+    // [ACCOUNT TOP] the account lives top-right in the header; the bar under it only carries the plan / Premium pitch
     var h = "";
     if (me.free && !me.premium) {          // free week: no sign-in, everything unlocked
       var ut = untilText(me.free.until);
       h = '<span class="acct-who acct-promo"><b class="acct-pro">' + esc(me.free.note) + '</b> Every feature, up to 150 lineups, no sign-up' +
           (ut ? ". Free through " + esc(ut) + "." : ".") + '</span>' +
           '<button type="button" class="acct-a" data-upgrade>Keep it after: Premium $10/mo</button>' +
-          (me.signedIn ? "" : '<button type="button" class="acct-a" data-acct="signin">Member sign in</button>');
+          "";
     } else if (me.signedIn && me.premium) {
-      h = '<span class="acct-who">' + esc(me.email) + ' <b class="acct-pro">Premium</b></span>' +
-          '<button type="button" class="acct-a" data-acct="portal">Manage subscription</button>' +
-          '<button type="button" class="acct-a" data-acct="out">Sign out</button>';
+      h = "";                               // Premium: nothing to pitch; the header shows the account
     } else if (me.signedIn) {
-      h = '<span class="acct-who">' + esc(me.email) + ' <b class="acct-free">Free</b></span>' +
-          '<button type="button" class="btn btn-solid slim" data-upgrade>Go Premium</button>' +
-          '<button type="button" class="acct-a" data-acct="recheck">Just subscribed? Check again</button>' +
-          '<button type="button" class="acct-a" data-acct="out">Sign out</button>';
-    } else {
       h = '<span class="acct-who"><b class="acct-free">Free</b> 1 lineup, no stacks or downloads</span>' +
           '<button type="button" class="btn btn-solid slim" data-upgrade>Go Premium</button>' +
-          '<button type="button" class="btn btn-line slim" data-acct="signin">Sign in</button>';
+          '<button type="button" class="acct-a" data-acct="recheck">Just subscribed? Check again</button>';
+    } else {
+      h = '<span class="acct-who"><b class="acct-free">Free</b> 1 lineup, no stacks or downloads</span>' +
+          '<button type="button" class="btn btn-solid slim" data-upgrade>Go Premium</button>';
     }
     if (box.open) {
       h += '<div class="acct-box">' + (box.why ? '<p class="acct-why">' + esc(box.why) + "</p>" : "") +
@@ -1495,7 +1526,26 @@ var T7Acct = (function () {
         '<button type="button" class="acct-x" data-acct="close" aria-label="Close">✕</button></div>';
     }
     el.innerHTML = h;
+    el.hidden = !h;                       // [ACCOUNT TOP] nothing to show (Premium, box closed)
   }
+  // [ACCOUNT TOP] header button: "Sign in" when signed out; email + plan with a small menu when signed in
+  function drawTop() {
+    var t = document.getElementById("acct-top"); if (!t) return;
+    t.hidden = !ready || (!me.paywall && !me.free && !me.signedIn);
+    if (t.hidden) return;
+    var wasOpen = !!t.querySelector("details[open]");
+    if (!me.signedIn) { t.innerHTML = '<button type="button" class="btn btn-line slim" data-acct="signin">Sign in</button>'; return; }
+    var badge = me.premium ? '<b class="acct-pro">Premium</b>' : '<b class="acct-free">Free</b>';
+    t.innerHTML = '<details class="acct-me"' + (wasOpen ? " open" : "") + '><summary aria-label="Your account"><span class="acct-em">' + esc(me.email) + "</span>" + badge + "</summary>" +
+      '<div class="acct-menu"><span class="acct-full">Signed in as ' + esc(me.email) + "</span>" +
+      (me.premium ? '<button type="button" class="acct-a" data-acct="portal">Manage subscription</button>'
+                  : '<button type="button" class="acct-a" data-upgrade>Go Premium</button><button type="button" class="acct-a" data-acct="recheck">Just subscribed? Check again</button>') +
+      '<button type="button" class="acct-a" data-acct="out">Sign out</button></div></details>';
+  }
+  document.addEventListener("click", function (e) {     // close the account menu when clicking elsewhere
+    var d = document.querySelector("#acct-top details[open]");
+    if (d && !d.contains(e.target)) d.open = false;
+  });
   function say(t) { var m = document.getElementById("acct-msg"); if (m) m.textContent = t; }
   function open(why) {
     box.open = true; box.why = why || "";
