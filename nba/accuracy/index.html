@@ -302,10 +302,38 @@ footer a { color: var(--muted); }
   .tg { width: 30px; }
 }
 
+
+/* [PANELS] panels stand apart from the page: lighter fill, firmer edge, tinted header bar, more room between them */
+:root { --navy: #1F2A3C; --line: #2C3A50; --edge: #34445C; --bar: #26344A; }
+.card, .panel, .accsum, .acct { border-color: var(--edge); }
+.card-bar, .chg > summary { background: var(--bar); }
+.chg { margin-bottom: 22px; }
+.card + .card, .card + .chg, .chg + .card { margin-top: 22px; }
+.panel + .panel { margin-top: 20px; }
+.today .card, .steps .panel, .sports .panel, .plans .panel, .tiles .card, .grid .card { margin-top: 0; }   /* side-by-side panels stay level */
+.sec { padding-bottom: 36px; }
+
+/* [EMAIL LIST] "Get the top values by email" */
+.signup { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; background: var(--navy); border: 1px solid var(--edge, var(--line)); border-radius: 10px; padding: 16px 18px; margin: 0 0 26px; }
+.su-txt { flex: 1 1 300px; min-width: 0; }
+.su-h { font: 700 1.3rem "Barlow Condensed", sans-serif; margin: 0; letter-spacing: .01em; }
+.su-p { color: var(--muted); font-size: .92rem; margin: 2px 0 0; }
+.su-f { flex: 2 1 440px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; min-width: 0; }
+.su-sp { border: 0; margin: 0; padding: 0; display: flex; gap: 14px; }
+.su-sp label { display: flex; align-items: center; gap: 6px; font-weight: 600; cursor: pointer; }
+.su-sp input { width: 18px; height: 18px; accent-color: var(--mint); }
+.su-f .ctl { flex: 1 1 200px; min-width: 0; }
+.su-f .btn { padding: 10px 18px; }
+.su-hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+.su-msg { flex: 1 1 100%; margin: 0; font-size: .92rem; color: var(--warn); }
+.su-msg:empty { display: none; }
+.signup.done .su-f { display: none; }
+.signup.done .su-msg { color: var(--mint); font-weight: 600; }
+@media (max-width: 560px) { .su-f .btn { flex: 1 1 100%; } }
 </style>
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-3T435K36YH"></script>
 <script>window.dataLayer = window.dataLayer || []; function gtag(){dataLayer.push(arguments);} gtag("js", new Date()); gtag("config", "G-3T435K36YH");</script>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"Dataset","name":"NBA DFS projection accuracy","description":"How accurate Three7 DFS NBA projections have been: every player on every slate, projected vs actual DraftKings and FanDuel points, night by night and game by game.","url":"https://three7dfs.com/nba/accuracy/","dateModified":"2026-12-15T09:00:29-0500","temporalCoverage":"2026-11-14/2026-12-14","isAccessibleForFree":true,"creator":{"@type":"Organization","name":"Three7 DFS","url":"https://three7dfs.com"},"keywords":["NBA DFS projections","DraftKings","FanDuel","daily fantasy basketball","projected ownership"],"variableMeasured":["DraftKings fantasy points","FanDuel fantasy points","salary","value","projected ownership","minutes","points","rebounds","assists","three-pointers","steals","blocks","turnovers"]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Dataset","name":"NBA DFS projection accuracy","description":"How accurate Three7 DFS NBA projections have been: every player on every slate, projected vs actual DraftKings and FanDuel points, night by night and game by game.","url":"https://three7dfs.com/nba/accuracy/","dateModified":"2026-12-15T11:28:33-0500","temporalCoverage":"2026-11-14/2026-12-14","isAccessibleForFree":true,"creator":{"@type":"Organization","name":"Three7 DFS","url":"https://three7dfs.com"},"keywords":["NBA DFS projections","DraftKings","FanDuel","daily fantasy basketball","projected ownership"],"variableMeasured":["DraftKings fantasy points","FanDuel fantasy points","salary","value","projected ownership","minutes","points","rebounds","assists","three-pointers","steals","blocks","turnovers"]}</script>
 </head>
 <body>
 
@@ -417,6 +445,26 @@ footer a { color: var(--muted); }
 </div>
 </div>
     <p class="fine">How we measure it: every player on a slate at tip, scored with that site's rules; a player who didn't play counts as 0. "Average miss" (MAE) is how far our projection was from what he actually scored, on average. RMSE weights big misses more. Bias above 0 means actual scores ran above our projections. "Projected 10+" is players we projected for 10 or more points, the ones lineups actually use. "Season average" is the points-per-game shown on that site's own player list that night, a common baseline. Projections are estimates, not guarantees.</p>
+  </section>
+
+  <section class="wrap" aria-labelledby="su-h">
+    <form class="signup" id="signup" novalidate>
+      <div class="su-txt">
+        <h2 class="su-h" id="su-h">Get the top NBA values by email</h2>
+        <p class="su-p">Top values and low-owned plays before lock. Free, no account. Unsubscribe anytime.</p>
+      </div>
+      <div class="su-f">
+        <fieldset class="su-sp"><legend class="sr">Which sports</legend>
+          <label><input type="checkbox" name="sp" value="nba" checked> NBA</label>
+          <label><input type="checkbox" name="sp" value="nfl"> NFL</label>
+        </fieldset>
+        <label class="sr" for="su-email">Email address</label>
+        <input class="ctl" id="su-email" type="email" autocomplete="email" placeholder="you@email.com" required>
+        <input class="su-hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <button class="btn btn-solid" type="submit">Sign me up</button>
+      </div>
+      <p class="su-msg" id="su-msg" role="status" aria-live="polite"></p>
+    </form>
   </section>
 
   <section class="cta wrap" aria-labelledby="cta-h">
@@ -582,5 +630,30 @@ footer a { color: var(--muted); }
 })();
 </script>
 
+
+<script>
+/* [EMAIL LIST] sends the address to /api/subscribe (the site's Worker), which adds it to the list */
+(function () {
+  var f = document.getElementById("signup"); if (!f) return;
+  var msg = document.getElementById("su-msg");
+  try { if (localStorage.getItem("t7_signed_up")) { f.classList.add("done"); msg.textContent = "You're on the list. Thanks!"; } } catch (e) {}
+  f.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var em = document.getElementById("su-email").value.trim();
+    var sp = Array.prototype.filter.call(f.querySelectorAll('input[name="sp"]'), function (x) { return x.checked; }).map(function (x) { return x.value; });
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(em)) { msg.textContent = "That doesn't look like an email address."; return; }
+    if (!sp.length) { msg.textContent = "Pick NBA, NFL or both."; return; }
+    var btn = f.querySelector("button[type=submit]"); btn.disabled = true; msg.textContent = "";
+    fetch("/api/subscribe", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email: em, sports: sp, website: f.elements.website.value }) })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok || !j.ok) throw new Error(j.error || "Couldn't sign you up right now. Try again in a minute."); }); })
+      .then(function () {
+        f.classList.add("done"); msg.textContent = "You're in. Watch your inbox before the next lock.";
+        try { localStorage.setItem("t7_signed_up", "1"); } catch (e) {}
+        if (window.gtag) gtag("event", "email_signup", { sports: sp.join(",") });
+      }, function (err) { btn.disabled = false; msg.textContent = err.message; });
+  });
+})();
+</script>
 </body>
 </html>
