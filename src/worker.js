@@ -1,5 +1,5 @@
 // Three7 DFS website: the files are served as they are; this code only answers /api/me
-// (and /api/portal),
+// (and /api/portal, and /api/subscribe for the free email list),
 // the Premium check for the optimizer pages. It asks Supabase who the signed-in member is,
 // then asks Stripe whether that email has an active Premium subscription (the same rule
 // as the Shiny apps). The Stripe key is a Cloudflare secret (STRIPE_SECRET_KEY), so it
@@ -12,6 +12,7 @@ export default {
     const url = new URL(request.url);
     if (url.pathname === "/api/me") return me(request, env, ctx, url);
     if (url.pathname === "/api/portal" && request.method === "POST") return portal(request, env, url);
+    if (url.pathname === "/api/subscribe" && request.method === "POST") return subscribe(request, env, ctx, url);
     return env.ASSETS.fetch(request);
   }
 };
@@ -55,6 +56,35 @@ async function portal(request, env, url) {
   } catch (e) {
     return json({ error: "Couldn't reach Stripe" }, 502);
   }
+}
+
+// Free email list ("Get the top values by email"): checks the address, then hands it to the
+// join_email_list function in Supabase (email_list_setup.sql), which can only ADD to the list.
+async function subscribe(request, env, ctx, url) {
+  let b;
+  try { b = await request.json(); } catch (e) { return json({ error: "Something went wrong. Try again." }, 400); }
+  if (b && b.website) return json({ ok: true });          // hidden field only bots fill in: pretend it worked
+  const email = String((b && b.email) || "").trim().toLowerCase();
+  if (email.length > 254 || !/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(email)) return json({ error: "That doesn't look like an email address." }, 400);
+  const sports = [...new Set((Array.isArray(b.sports) ? b.sports : []).map(String).filter(x => x === "nba" || x === "nfl"))];
+  if (!sports.length) return json({ error: "Pick NBA, NFL or both." }, 400);
+  let source = "";
+  try { const r = new URL(request.headers.get("Referer") || ""); if (r.host === url.host) source = r.pathname; } catch (e) {}
+  // a light brake on scripts: one signup per visitor every 20 seconds
+  const ip = request.headers.get("CF-Connecting-IP") || "";
+  const key = new Request("https://signup-limit.three7dfs.com/" + encodeURIComponent(ip));
+  if (ip && await caches.default.match(key)) return json({ error: "One moment, then try again." }, 429);
+  if (ip) ctx.waitUntil(caches.default.put(key, new Response("1", { headers: { "Cache-Control": "max-age=20" } })));
+  try {
+    const r = await fetch(env.SUPABASE_URL + "/rest/v1/rpc/join_email_list", {
+      method: "POST",
+      headers: { apikey: env.SUPABASE_ANON_KEY, Authorization: "Bearer " + env.SUPABASE_ANON_KEY, "Content-Type": "application/json" },
+      body: JSON.stringify({ p_email: email, p_sports: sports, p_source: source }) });
+    if (!r.ok) return json({ error: "Couldn't save that right now. Try again in a minute." }, 502);
+  } catch (e) {
+    return json({ error: "Couldn't save that right now. Try again in a minute." }, 502);
+  }
+  return json({ ok: true });
 }
 
 // Free week: between FREE_FROM and FREE_UNTIL (wrangler.jsonc, e.g. "2026-11-25T00:00:00-05:00")
