@@ -571,6 +571,10 @@ body.free .prem-off { opacity: .45; pointer-events: none; }
 .wi-none { color: var(--muted); margin: 4px 0; }
 .wi-foot { color: var(--muted); font-size: .8rem; margin: 8px 0 10px; }
 .wi-card .btn { width: 100%; }
+
+/* [REWIND] Tonight | Rewind */
+#mode button[data-mode="rewind"][aria-pressed="true"] { color: var(--field); background: var(--warn); border-color: var(--warn); }
+body.rewind-on #night { border-color: var(--warn); }
 </style>
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-3T435K36YH"></script>
 <script>window.dataLayer = window.dataLayer || []; function gtag(){dataLayer.push(arguments);} gtag("js", new Date()); gtag("config", "G-3T435K36YH");</script>
@@ -586,7 +590,7 @@ body.free .prem-off { opacity: .45; pointer-events: none; }
       <li><details class="dd"><summary>NFL</summary>
         <ul><li><a href="/nfl/">NFL Projections</a></li><li><a href="/nfl/accuracy/">NFL Accuracy</a></li><li><a href="/nfl/optimizer/">NFL Optimizer</a></li></ul></details></li>
       <li><details class="dd"><summary class="on">NBA</summary>
-        <ul><li><a href="/nba/">NBA Projections</a></li><li><a href="/nba/accuracy/">NBA Accuracy</a></li><li><a href="/nba/optimizer/">NBA Optimizer</a></li></ul></details></li>
+        <ul><li><a href="/nba/">NBA Projections</a></li><li><a href="/nba/accuracy/">NBA Accuracy</a></li><li><a href="/nba/rewind/">NBA Rewind</a></li><li><a href="/nba/optimizer/">NBA Optimizer</a></li></ul></details></li>
       <li><details class="dd"><summary>MLB</summary>
         <ul><li><a href="https://mlb.three7dfs.com">MLB Optimizer</a></li></ul></details></li>
     </ul>
@@ -597,7 +601,7 @@ body.free .prem-off { opacity: .45; pointer-events: none; }
         <li><a href="/#method">How it works</a></li>
         <li><a href="/#pricing">Pricing</a></li>
         <li class="grp">NFL</li><li><a href="/nfl/">NFL Projections</a></li><li><a href="/nfl/accuracy/">NFL Accuracy</a></li><li><a href="/nfl/optimizer/">NFL Optimizer</a></li>
-        <li class="grp">NBA</li><li><a href="/nba/">NBA Projections</a></li><li><a href="/nba/accuracy/">NBA Accuracy</a></li><li><a href="/nba/optimizer/">NBA Optimizer</a></li>
+        <li class="grp">NBA</li><li><a href="/nba/">NBA Projections</a></li><li><a href="/nba/accuracy/">NBA Accuracy</a></li><li><a href="/nba/rewind/">NBA Rewind</a></li><li><a href="/nba/optimizer/">NBA Optimizer</a></li>
         <li class="grp">MLB</li><li><a href="https://mlb.three7dfs.com">MLB Optimizer</a></li>
       </ul>
     </details>
@@ -615,7 +619,11 @@ body.free .prem-off { opacity: .45; pointer-events: none; }
 
   <section class="wrap sec" aria-label="Site and slate">
     <div class="tools">
-      <select class="ctl" id="night" aria-label="Night" hidden><option value="">Tonight</option></select>
+      <div class="seg" id="mode" role="group" aria-label="Tonight or a past night" hidden>
+        <button type="button" data-mode="tonight" aria-pressed="true">Tonight</button>
+        <button type="button" data-mode="rewind" aria-pressed="false">Rewind</button>
+      </div>
+      <select class="ctl" id="night" aria-label="Past night" hidden></select>
       <div class="seg" id="site" role="group" aria-label="Site">
         <button type="button" data-site="dk" aria-pressed="true">DraftKings</button>
         <button type="button" data-site="fd" aria-pressed="false">FanDuel</button>
@@ -2165,6 +2173,7 @@ var T7Sim = T7SimFactory();
     }).filter(function (b) { return b.r && b.d != null && Math.abs(b.d) >= 0.3; }).sort(function (a, b) { return b.d - a.d; });
   }
   function wiApply(k) {
+    if (!paidNow()) return;                // [WHAT-IF] Premium (free week / paywall off: everyone)
     var p = D.players.filter(function (q) { return keyOf(q) === k; })[0]; if (!p || !p.wi || SITS[k]) return;
     var prev = {};
     wiList(p).forEach(function (b) {
@@ -2196,9 +2205,11 @@ var T7Sim = T7SimFactory();
     }).join("") + "</ol>" : '<p class="wi-none">No teammate moves by more than half a point.</p>';
     h += on ? '<p class="wi-foot">Applied: ' + esc(p.n.split(" ").slice(-1)[0]) + " is left out and his teammates' projections are raised. Change any of them in the Proj column.</p>" +
               '<button type="button" class="btn btn-line slim wi-undo">Undo</button>'
+            : !paidNow() ? '<p class="wi-foot">Premium members apply this in one click: he\u2019s left out and these projections update for your build.</p>' +
+              '<button type="button" class="btn btn-solid slim wi-lock" data-prem="Apply &#8220;If he sits&#8221; in one click with Premium.">Go Premium to apply</button>'
             : '<p class="wi-foot">Leaves him out and raises these players’ projections (' + (S.site === "dk" ? "DraftKings" : "FanDuel") + ' points from our model re-run with him out). You can still change any of them.</p>' +
-              '<button type="button" class="btn btn-solid slim wi-apply">Apply if he sits</button>';
-    WI = document.createElement("div"); WI.className = "wi-card"; WI.dataset.wk = k;
+              '<button type="button" class="btn btn-solid slim wi-apply" data-prem="Apply &#8220;If he sits&#8221; in one click with Premium.">Apply if he sits</button>';
+    WI = document.createElement("div"); WI.className = "wi-card"; WI.dataset.wk = k; WI.dataset.paid = String(paidNow());
     WI.setAttribute("role", "dialog"); WI.setAttribute("aria-label", "If " + p.n + " sits");
     WI.innerHTML = h; document.body.appendChild(WI);
     var r = btn.getBoundingClientRect(), w = Math.min(330, window.innerWidth - 24);
@@ -2206,10 +2217,11 @@ var T7Sim = T7SimFactory();
     WI.style.left = Math.max(12, Math.min(r.left + window.scrollX, window.scrollX + window.innerWidth - w - 12)) + "px";
     WI.style.top = (r.bottom + window.scrollY + 8) + "px";
     WI.querySelector(".wi-x").addEventListener("click", wiClose);
-    var ap = WI.querySelector(".wi-apply"), un = WI.querySelector(".wi-undo");
+    var ap = WI.querySelector(".wi-apply"), un = WI.querySelector(".wi-undo"), lk = WI.querySelector(".wi-lock");
+    if (lk) lk.addEventListener("click", function () { if (window.gtag) gtag("event", "whatif_locked_tap", { player: p.n }); wiClose(); });   // the Premium box opens
     if (ap) ap.addEventListener("click", function () { wiClose(); wiApply(k); });
     if (un) un.addEventListener("click", function () { wiClose(); wiUndo(k); });
-    (ap || un).focus();
+    (ap || un || lk).focus();
   }
   document.addEventListener("click", function (e) {
     var b = e.target.closest && e.target.closest(".wi-btn");
@@ -2218,6 +2230,18 @@ var T7Sim = T7SimFactory();
   }, true);
   document.addEventListener("keydown", function (e) { if (e.key === "Escape") wiClose(); });
   window.addEventListener("resize", wiClose);
+  if (window.T7Acct && T7Acct.onChange) T7Acct.onChange(function () {
+    if (!WI) return;
+    if (WI.dataset.paid === String(paidNow())) return;                         // nothing changed for this card
+    var b = document.querySelector('.wi-btn[data-wk="' + String(WI.dataset.wk).replace(/"/g, '\\"') + '"]');
+    if (b) wiOpen(b); else wiClose();
+  });
+  // the Premium prompt (or sign-in box) opened in the account bar: it takes over, the card closes
+  (function () {
+    var a = document.getElementById("acct");
+    if (a && window.MutationObserver) new MutationObserver(function () { if (WI && a.querySelector(".acct-box")) wiClose(); })
+      .observe(a, { childList: true, subtree: true });
+  })();
   // ?sits=Name|TEAM (from the projections page): show his team and open his card
   function wiFromUrl() {
     var m = location.search.match(/[?&]sits=([^&]+)/); if (!m) return;
@@ -3041,6 +3065,18 @@ var T7Sim = T7SimFactory();
     document.body.classList.toggle("rewind", !!S.night);
     sortOptions();
   }
+  // [REWIND] the Tonight | Rewind switch drives the night picker
+  function setMode(mode, date) {
+    document.querySelectorAll("#mode button").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.mode === mode)); });
+    var sel = $("night");
+    sel.hidden = mode !== "rewind";
+    document.body.classList.toggle("rewind-on", mode === "rewind");
+    var v = mode === "rewind" ? (date || (S.night || (sel.options[0] && sel.options[0].value) || "")) : "";
+    if (mode === "rewind" && !v) return;
+    if (v === (S.night || "")) return;
+    sel.value = v; sel.dispatchEvent(new Event("change"));
+  }
+  $("mode").addEventListener("click", function (e) { var b = e.target.closest("button[data-mode]"); if (b && !busy) setMode(b.dataset.mode); });
   $("night").addEventListener("change", function () {
     if (busy) return;
     var v = this.value;
@@ -3048,7 +3084,7 @@ var T7Sim = T7SimFactory();
       S.night = v; D = d; result = null; $("results").hidden = true; F = [];
       if (!S.night && S.sort === "act") S.sort = "p";
       showMeta(); fillSlates();
-    }).catch(function () { msg("Couldn't load that night. Try again.", true); $("night").value = S.night || ""; });
+    }).catch(function () { msg("Couldn't load that night. Try again.", true); $("night").value = S.night || ""; if (!S.night) setMode("tonight"); });
   });
 
   // ---------- start ----------
@@ -3063,8 +3099,11 @@ var T7Sim = T7SimFactory();
     getIndex().then(function (idx) {
       idx = (idx || []).filter(function (n) { return n.date !== D.date; });
       if (!idx.length) return;
-      $("night").innerHTML = '<option value="">Tonight</option>' + idx.map(function (n) { return '<option value="' + esc(n.date) + '">Rewind: ' + esc(n.label) + "</option>"; }).join("");
-      $("night").hidden = false;
+      // [REWIND] Tonight | Rewind switch; Rewind shows the night picker (newest first)
+      $("night").innerHTML = idx.map(function (n) { return '<option value="' + esc(n.date) + '">' + esc(n.label) + "</option>"; }).join("");
+      $("mode").hidden = false;
+      var m = location.search.match(/[?&]night=(\d{4}-\d{2}-\d{2})/);   // from a Rewind page's "Rebuild this slate"
+      if (m && idx.some(function (n) { return n.date === m[1]; })) setMode("rewind", m[1]);
     });
   }).catch(function () {
     $("meta").textContent = "Couldn't load tonight's projections. Refresh to try again.";
