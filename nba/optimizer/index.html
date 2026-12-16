@@ -553,6 +553,24 @@ body.free .prem-off { opacity: .45; pointer-events: none; }
   .nav .wrap { gap: 10px; }
   .acct-top { margin-left: auto; }
 }
+
+/* [WHAT-IF] "If he sits" */
+.wi-btn { border: 0; cursor: pointer; font-family: inherit; }
+.wi-btn:hover, .wi-btn:focus-visible { outline: 2px solid var(--warn); outline-offset: 1px; }
+.wi-btn.on { background: var(--mint); }
+.wi-card { position: absolute; z-index: 60; background: var(--navy); border: 1px solid var(--warn); border-radius: 10px; padding: 12px 14px; color: var(--chalk); font-size: .92rem; }
+.wi-h { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.wi-h b { font: 700 1.15rem "Barlow Condensed", sans-serif; }
+.wi-x { background: none; border: 0; color: var(--muted); font-size: 1.4rem; line-height: 1; cursor: pointer; padding: 0 2px; }
+.wi-why { color: var(--muted); font-size: .85rem; margin: 2px 0 8px; }
+.wi-card ol { list-style: none; margin: 0; padding: 0; }
+.wi-card li { display: flex; justify-content: space-between; gap: 10px; padding: 6px 0; border-top: 1px solid var(--line); }
+.wi-n { font-weight: 600; }
+.wi-d { color: var(--mint); font-weight: 600; white-space: nowrap; }
+.wi-m { color: var(--muted); font-weight: 500; font-size: .82rem; }
+.wi-none { color: var(--muted); margin: 4px 0; }
+.wi-foot { color: var(--muted); font-size: .8rem; margin: 8px 0 10px; }
+.wi-card .btn { width: 100%; }
 </style>
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-3T435K36YH"></script>
 <script>window.dataLayer = window.dataLayer || []; function gtag(){dataLayer.push(arguments);} gtag("js", new Date()); gtag("config", "G-3T435K36YH");</script>
@@ -1855,6 +1873,7 @@ var T7Sim = T7SimFactory();
   function slateKey() { return "t7opt." + D.date + "." + S.site + "." + (isX() ? S.contest + "." : "") + S.slate; }
   function loadSlate() {
     var v = load(slateKey(), {}); E = v.E || {}; T = v.T || { mode: {}, sg: [], st: [] }; U = v.U || null;
+    if (typeof loadSits === "function") loadSits();
     Object.keys(E).forEach(function (k) { var b = E[k].boost; if (b === 1 || b === -1) E[k].boost = 15 * b; });   // early beta: +1 / -1
   }
   function saveSlate() { store(slateKey(), JSON.stringify({ E: E, T: T, U: U })); }
@@ -2128,6 +2147,87 @@ var T7Sim = T7SimFactory();
       case "rg": return r.x.c; case "act": return r.act; case "min": case "pts": case "reb": case "ast": case "tpm": case "stl": case "blk": case "tov": return r.p[k];
     }
   }
+
+  // ---------- [WHAT-IF] "If he sits": a Questionable player's scenario from nba_whatif.R ----------
+  // Apply = leave him out + set each teammate's projection to (their current number + the gain),
+  // the same as typing it in the Proj box, so it can still be changed. Undo puts it all back.
+  // SITS[playerKey] = { prev: { teammateKey: their proj edit before (or null) } }, saved per slate.
+  var SITS = SITS || {}, WI = null;
+  function sitsKey() { return slateKey() + ".sits"; }
+  function loadSits() { SITS = load(sitsKey(), {}) || {}; }
+  function saveSits() { store(sitsKey(), JSON.stringify(SITS)); }
+  function wiList(p) {     // teammates who gain, with their current number on this slate
+    var dk = S.site === "dk", rows = {};
+    rowData().forEach(function (r) { rows[r.key] = r; });
+    return (p.wi.b || []).map(function (b) {
+      var k = b[0] + "|" + b[1], r = rows[k];
+      return { k: k, n: b[0], tm: b[1], dm: b[2], d: dk ? b[3] : b[4], r: r };
+    }).filter(function (b) { return b.r && b.d != null && Math.abs(b.d) >= 0.3; }).sort(function (a, b) { return b.d - a.d; });
+  }
+  function wiApply(k) {
+    var p = D.players.filter(function (q) { return keyOf(q) === k; })[0]; if (!p || !p.wi || SITS[k]) return;
+    var prev = {};
+    wiList(p).forEach(function (b) {
+      var cur = E[b.k] && E[b.k].proj != null && E[b.k].proj !== "" ? +E[b.k].proj : b.r.base;
+      prev[b.k] = E[b.k] && E[b.k].proj != null && E[b.k].proj !== "" ? E[b.k].proj : null;
+      if (cur != null) setEdit(b.k, "proj", String(Math.max(0, Math.round((cur + b.d) * 10) / 10)));
+    });
+    SITS[k] = { prev: prev, wasOut: !!(E[k] && E[k].out), wasLock: !!(E[k] && E[k].lock) };
+    setEdit(k, "lock", false); setEdit(k, "out", true);
+    saveSits(); render();
+    if (window.gtag) gtag("event", "whatif_apply", { player: p.n });
+  }
+  function wiUndo(k) {
+    var a = SITS[k]; if (!a) return;
+    Object.keys(a.prev || {}).forEach(function (t) { setEdit(t, "proj", a.prev[t] == null ? "" : a.prev[t]); });
+    setEdit(k, "out", a.wasOut); setEdit(k, "lock", a.wasLock);
+    delete SITS[k]; saveSits(); render();
+  }
+  function wiClose() { if (WI) { WI.remove(); WI = null; } }
+  function wiOpen(btn) {
+    wiClose();
+    var k = btn.dataset.wk, p = D.players.filter(function (q) { return keyOf(q) === k; })[0]; if (!p || !p.wi) return;
+    var list = wiList(p).filter(function (b) { return b.tm === p.tm && b.d >= 0.5; }).slice(0, 6), on = !!SITS[k];
+    var h = '<div class="wi-h"><b>If ' + esc(p.n) + ' sits</b><button type="button" class="wi-x" aria-label="Close">×</button></div>' +
+      '<p class="wi-why">Questionable' + (p.wi.why ? " · " + esc(String(p.wi.why).replace(/^Injury\/Illness\s*-\s*/i, "")) : "") + "</p>";
+    h += list.length ? "<ol>" + list.map(function (b) {
+      return '<li><span class="wi-n">' + esc(b.n) + '</span><span class="wi-d">+' + b.d.toFixed(1) +
+        (Math.abs(b.dm) >= 1 ? ' <span class="wi-m">' + (b.dm > 0 ? "+" : "") + Math.round(b.dm) + " min</span>" : "") + "</span></li>";
+    }).join("") + "</ol>" : '<p class="wi-none">No teammate moves by more than half a point.</p>';
+    h += on ? '<p class="wi-foot">Applied: ' + esc(p.n.split(" ").slice(-1)[0]) + " is left out and his teammates' projections are raised. Change any of them in the Proj column.</p>" +
+              '<button type="button" class="btn btn-line slim wi-undo">Undo</button>'
+            : '<p class="wi-foot">Leaves him out and raises these players’ projections (' + (S.site === "dk" ? "DraftKings" : "FanDuel") + ' points from our model re-run with him out). You can still change any of them.</p>' +
+              '<button type="button" class="btn btn-solid slim wi-apply">Apply if he sits</button>';
+    WI = document.createElement("div"); WI.className = "wi-card"; WI.dataset.wk = k;
+    WI.setAttribute("role", "dialog"); WI.setAttribute("aria-label", "If " + p.n + " sits");
+    WI.innerHTML = h; document.body.appendChild(WI);
+    var r = btn.getBoundingClientRect(), w = Math.min(330, window.innerWidth - 24);
+    WI.style.width = w + "px";
+    WI.style.left = Math.max(12, Math.min(r.left + window.scrollX, window.scrollX + window.innerWidth - w - 12)) + "px";
+    WI.style.top = (r.bottom + window.scrollY + 8) + "px";
+    WI.querySelector(".wi-x").addEventListener("click", wiClose);
+    var ap = WI.querySelector(".wi-apply"), un = WI.querySelector(".wi-undo");
+    if (ap) ap.addEventListener("click", function () { wiClose(); wiApply(k); });
+    if (un) un.addEventListener("click", function () { wiClose(); wiUndo(k); });
+    (ap || un).focus();
+  }
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest && e.target.closest(".wi-btn");
+    if (b) { e.stopPropagation(); if (WI && WI.dataset.wk === b.dataset.wk) wiClose(); else wiOpen(b); return; }
+    if (WI && !WI.contains(e.target)) wiClose();
+  }, true);
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") wiClose(); });
+  window.addEventListener("resize", wiClose);
+  // ?sits=Name|TEAM (from the projections page): show his team and open his card
+  function wiFromUrl() {
+    var m = location.search.match(/[?&]sits=([^&]+)/); if (!m) return;
+    var k = decodeURIComponent(m[1].replace(/\+/g, " ")), p = D.players.filter(function (q) { return keyOf(q) === k; })[0];
+    if (!p || !p.wi || entry(p) === null) return;
+    S.q = p.tm.toLowerCase(); var qi = $("q"); if (qi) qi.value = p.tm; render();
+    var b = document.querySelector('.wi-btn[data-wk="' + k.replace(/"/g, '\\"') + '"]');
+    if (b) { b.scrollIntoView({ block: "center" }); wiOpen(b); }
+  }
+
   function render() {
     var hasOwnF = slateHasOwn();
     var rows = rowData().filter(function (r) {
@@ -2158,7 +2258,9 @@ var T7Sim = T7SimFactory();
     $("rows").innerHTML = rows.length ? rows.map(function (r) {
       var e = r.e, b = +e.boost || 0, p = r.p;
       var inj = String(r.inj || "").toLowerCase();
+      var sits = !S.night && r.p.wi && /quest/.test(inj), applied = sits && SITS[r.key];
       var badge = (/^out|^o$/.test(inj) ? ' <span class="badge b-out">OUT</span>' :
+                   sits ? ' <button type="button" class="badge b-q wi-btn' + (applied ? " on" : "") + '" data-wk="' + esc(r.key) + '" aria-haspopup="dialog" title="Who benefits if he sits">' + (applied ? "Sits \u2713" : "Questionable \u25BE") + "</button>" :
                    /quest|doubt|gtd|game.time|probable|^q$|^d$/.test(inj) ? ' <span class="badge b-q">' + esc(String(r.inj).replace("Game Time Decision", "GTD")) + "</span>" : "") +
                   (r.p.st ? ' <span class="badge b-st' + (r.p.cf ? ' cf" title="Confirmed starter' : '" title="Expected starter (lineup not confirmed yet)') + '">Starter</span>' : "") + tierTag(r.ct);
       return '<tr data-k="' + esc(r.key) + '"' + (e.out ? ' class="is-out"' : "") + ">" +
@@ -2957,6 +3059,7 @@ var T7Sim = T7SimFactory();
     showMeta();
     if (!D.slates.some(function (s) { return s.site === S.site; })) S.site = S.site === "dk" ? "fd" : "dk";
     fillSlates();
+    try { wiFromUrl(); } catch (e) {}
     getIndex().then(function (idx) {
       idx = (idx || []).filter(function (n) { return n.date !== D.date; });
       if (!idx.length) return;
