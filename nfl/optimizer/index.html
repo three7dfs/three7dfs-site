@@ -575,7 +575,7 @@ body.free .prem-off { opacity: .45; pointer-events: none; }
       <li><details class="dd"><summary class="on">NFL</summary>
         <ul><li><a href="/nfl/">NFL Projections</a></li><li><a href="/nfl/accuracy/">NFL Accuracy</a></li><li><a href="/nfl/optimizer/">NFL Optimizer</a></li></ul></details></li>
       <li><details class="dd"><summary>NBA</summary>
-        <ul><li><a href="/nba/">NBA Projections</a></li><li><a href="/nba/accuracy/">NBA Accuracy</a></li><li><a href="/nba/optimizer/">NBA Optimizer</a></li></ul></details></li>
+        <ul><li><a href="/nba/">NBA Projections</a></li><li><a href="/nba/accuracy/">NBA Accuracy</a></li><li><a href="/nba/rewind/">NBA Rewind</a></li><li><a href="/nba/optimizer/">NBA Optimizer</a></li></ul></details></li>
       <li><details class="dd"><summary>MLB</summary>
         <ul><li><a href="https://mlb.three7dfs.com">MLB Optimizer</a></li></ul></details></li>
     </ul>
@@ -586,7 +586,7 @@ body.free .prem-off { opacity: .45; pointer-events: none; }
         <li><a href="/#method">How it works</a></li>
         <li><a href="/#pricing">Pricing</a></li>
         <li class="grp">NFL</li><li><a href="/nfl/">NFL Projections</a></li><li><a href="/nfl/accuracy/">NFL Accuracy</a></li><li><a href="/nfl/optimizer/">NFL Optimizer</a></li>
-        <li class="grp">NBA</li><li><a href="/nba/">NBA Projections</a></li><li><a href="/nba/accuracy/">NBA Accuracy</a></li><li><a href="/nba/optimizer/">NBA Optimizer</a></li>
+        <li class="grp">NBA</li><li><a href="/nba/">NBA Projections</a></li><li><a href="/nba/accuracy/">NBA Accuracy</a></li><li><a href="/nba/rewind/">NBA Rewind</a></li><li><a href="/nba/optimizer/">NBA Optimizer</a></li>
         <li class="grp">MLB</li><li><a href="https://mlb.three7dfs.com">MLB Optimizer</a></li>
       </ul>
     </details>
@@ -2097,6 +2097,7 @@ var T7New = (function () {
     }).filter(function (b) { return b.r && b.d != null && Math.abs(b.d) >= 0.3; }).sort(function (a, b) { return b.d - a.d; });
   }
   function wiApply(k) {
+    if (!paidNow()) return;                // [WHAT-IF] Premium (free week / paywall off: everyone)
     var p = D.players.filter(function (q) { return keyOf(q) === k; })[0]; if (!p || !p.wi || SITS[k]) return;
     var prev = {};
     wiList(p).forEach(function (b) {
@@ -2135,9 +2136,11 @@ var T7New = (function () {
     if (down.length) h += '<p class="wi-sub">Drops' + (p.wi.pos === "QB" ? " with the backup under center" : "") + "</p><ol>" + down.map(li).join("") + "</ol>";
     h += on ? '<p class="wi-foot">Applied: ' + esc(p.n.split(" ").slice(-1)[0]) + " is left out and his teammates' projections are adjusted. Change any of them in the Proj column.</p>" +
               '<button type="button" class="btn btn-line slim wi-undo">Undo</button>'
+            : !paidNow() ? '<p class="wi-foot">Premium members apply this in one click: he\u2019s left out and these projections update for your build.</p>' +
+              '<button type="button" class="btn btn-solid slim wi-lock" data-prem="Apply &#8220;If he sits&#8221; in one click with Premium.">Go Premium to apply</button>'
             : '<p class="wi-foot">Leaves him out and raises these players’ projections (' + (S.site === "dk" ? "DraftKings" : "FanDuel") + ' points from our model re-run with him out). You can still change any of them.</p>' +
-              '<button type="button" class="btn btn-solid slim wi-apply">Apply if he sits</button>';
-    WI = document.createElement("div"); WI.className = "wi-card"; WI.dataset.wk = k;
+              '<button type="button" class="btn btn-solid slim wi-apply" data-prem="Apply &#8220;If he sits&#8221; in one click with Premium.">Apply if he sits</button>';
+    WI = document.createElement("div"); WI.className = "wi-card"; WI.dataset.wk = k; WI.dataset.paid = String(paidNow());
     WI.setAttribute("role", "dialog"); WI.setAttribute("aria-label", "If " + p.n + " sits");
     WI.innerHTML = h; document.body.appendChild(WI);
     var r = btn.getBoundingClientRect(), w = Math.min(330, window.innerWidth - 24);
@@ -2145,10 +2148,11 @@ var T7New = (function () {
     WI.style.left = Math.max(12, Math.min(r.left + window.scrollX, window.scrollX + window.innerWidth - w - 12)) + "px";
     WI.style.top = (r.bottom + window.scrollY + 8) + "px";
     WI.querySelector(".wi-x").addEventListener("click", wiClose);
-    var ap = WI.querySelector(".wi-apply"), un = WI.querySelector(".wi-undo");
+    var ap = WI.querySelector(".wi-apply"), un = WI.querySelector(".wi-undo"), lk = WI.querySelector(".wi-lock");
+    if (lk) lk.addEventListener("click", function () { if (window.gtag) gtag("event", "whatif_locked_tap", { player: p.n }); wiClose(); });   // the Premium box opens
     if (ap) ap.addEventListener("click", function () { wiClose(); wiApply(k); });
     if (un) un.addEventListener("click", function () { wiClose(); wiUndo(k); });
-    (ap || un).focus();
+    (ap || un || lk).focus();
   }
   document.addEventListener("click", function (e) {
     var b = e.target.closest && e.target.closest(".wi-btn");
@@ -2157,6 +2161,18 @@ var T7New = (function () {
   }, true);
   document.addEventListener("keydown", function (e) { if (e.key === "Escape") wiClose(); });
   window.addEventListener("resize", wiClose);
+  if (window.T7Acct && T7Acct.onChange) T7Acct.onChange(function () {
+    if (!WI) return;
+    if (WI.dataset.paid === String(paidNow())) return;                         // nothing changed for this card
+    var b = document.querySelector('.wi-btn[data-wk="' + String(WI.dataset.wk).replace(/"/g, '\\"') + '"]');
+    if (b) wiOpen(b); else wiClose();
+  });
+  // the Premium prompt (or sign-in box) opened in the account bar: it takes over, the card closes
+  (function () {
+    var a = document.getElementById("acct");
+    if (a && window.MutationObserver) new MutationObserver(function () { if (WI && a.querySelector(".acct-box")) wiClose(); })
+      .observe(a, { childList: true, subtree: true });
+  })();
   // ?sits=Name|TEAM (from the projections page): show his team and open his card
   function wiFromUrl() {
     var m = location.search.match(/[?&]sits=([^&]+)/); if (!m) return;
