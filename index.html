@@ -377,7 +377,7 @@ footer a { color: var(--muted); }
       <li><details class="dd"><summary>NFL</summary>
         <ul><li><a href="/nfl/">NFL Projections</a></li><li><a href="/nfl/accuracy/">NFL Accuracy</a></li><li><a href="/nfl/optimizer/">NFL Optimizer</a></li></ul></details></li>
       <li><details class="dd"><summary>NBA</summary>
-        <ul><li><a href="/nba/">NBA Projections</a></li><li><a href="/nba/accuracy/">NBA Accuracy</a></li><li><a href="/nba/optimizer/">NBA Optimizer</a></li></ul></details></li>
+        <ul><li><a href="/nba/">NBA Projections</a></li><li><a href="/nba/accuracy/">NBA Accuracy</a></li><li><a href="/nba/rewind/">NBA Rewind</a></li><li><a href="/nba/optimizer/">NBA Optimizer</a></li></ul></details></li>
       <li><details class="dd"><summary>MLB</summary>
         <ul><li><a href="https://mlb.three7dfs.com">MLB Optimizer</a></li></ul></details></li>
     </ul>
@@ -389,7 +389,7 @@ footer a { color: var(--muted); }
         <li><a href="/#pricing">Pricing</a></li>
         <li><a href="/nba/optimizer/?signin">Sign in</a></li>
         <li class="grp">NFL</li><li><a href="/nfl/">NFL Projections</a></li><li><a href="/nfl/accuracy/">NFL Accuracy</a></li><li><a href="/nfl/optimizer/">NFL Optimizer</a></li>
-        <li class="grp">NBA</li><li><a href="/nba/">NBA Projections</a></li><li><a href="/nba/accuracy/">NBA Accuracy</a></li><li><a href="/nba/optimizer/">NBA Optimizer</a></li>
+        <li class="grp">NBA</li><li><a href="/nba/">NBA Projections</a></li><li><a href="/nba/accuracy/">NBA Accuracy</a></li><li><a href="/nba/rewind/">NBA Rewind</a></li><li><a href="/nba/optimizer/">NBA Optimizer</a></li>
         <li class="grp">MLB</li><li><a href="https://mlb.three7dfs.com">MLB Optimizer</a></li>
       </ul>
     </details>
@@ -425,6 +425,13 @@ footer a { color: var(--muted); }
           <p class="tsum" data-f="sum">DraftKings and FanDuel projections for every player on this week's slates, plus kickoff weather for every outdoor game.</p>
           <p class="tacc" data-f="acc">Every projection is graded once games are final against what actually happened.</p>
           <div class="tlinks"><a class="btn btn-solid slim" href="/nfl/">Projections</a><a class="btn btn-line slim" href="/nfl/accuracy/">Accuracy</a><a class="btn btn-line slim" href="/nfl/optimizer/">Optimizer</a></div>
+        </div>
+      </article>
+      <article class="card tcard" id="t-rw" data-rw="/nba/rewind/">
+        <div class="card-bar"><span class="card-title">Last night's rewind</span><span class="card-note" data-f="meta">NBA</span></div>
+        <div class="tbody">
+          <p class="tsum" data-f="sum">Our projections against what actually happened: the lineup our numbers built, the best one possible, and how our value plays scored.</p>
+          <div class="tlinks"><a class="btn btn-solid slim" href="/nba/rewind/">See the rewind</a><a class="btn btn-line slim" href="/nba/optimizer/">Rebuild a past slate</a></div>
         </div>
       </article>
     </div>
@@ -530,6 +537,18 @@ footer a { color: var(--muted); }
     if (!out.textContent || !out.textContent.trim()) return false;
     to.textContent = ""; to.appendChild(out); return true;
   }
+  // [REWIND] last night's rewind: the night and its summary line
+  Array.prototype.forEach.call(document.querySelectorAll(".tcard[data-rw]"), function (card) {
+    fetch(card.getAttribute("data-rw"), { credentials: "same-origin" })
+      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); })
+      .then(function (html) {
+        var d = new DOMParser().parseFromString(html, "text/html");
+        var h = d.querySelector("h1"), sum = d.querySelector(".head-sum");
+        if (h) card.querySelector('[data-f="meta"]').textContent = "NBA \u00b7 " + h.textContent.trim().replace(/, \d{4}$/, "");
+        copyText(sum, card.querySelector('[data-f="sum"]'));
+      })
+      .catch(function () { card.hidden = true; });   // no rewind pages yet: hide the card
+  });
   Array.prototype.forEach.call(document.querySelectorAll(".tcard[data-src]"), function (card) {
     fetch(card.getAttribute("data-src"), { credentials: "same-origin" })
       .then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); })
