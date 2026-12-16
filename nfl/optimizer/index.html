@@ -266,6 +266,9 @@ table.pool .act { display: none; }
 body.rewind table.pool .act { display: table-cell; }
 table.pool td.act { font-weight: 600; color: var(--mint); }
 .mact { display: none; color: var(--mint); font-weight: 600; }
+/* [REWIND] This week | Rewind */
+#mode button[data-mode="rewind"][aria-pressed="true"] { color: var(--field); background: var(--warn); border-color: var(--warn); }
+body.rewind-on #night { border-color: var(--warn); }
 .rewind-note { margin: 4px 0 0; color: var(--warn); font-size: .95rem; }
 select.lsort { min-width: 0; }
 #lsort option[data-rw] { display: none; }
@@ -573,7 +576,7 @@ body.free .prem-off { opacity: .45; pointer-events: none; }
       <li><a href="/#method">How it works</a></li>
       <li><a href="/#pricing">Pricing</a></li>
       <li><details class="dd"><summary class="on">NFL</summary>
-        <ul><li><a href="/nfl/">NFL Projections</a></li><li><a href="/nfl/accuracy/">NFL Accuracy</a></li><li><a href="/nfl/optimizer/">NFL Optimizer</a></li></ul></details></li>
+        <ul><li><a href="/nfl/">NFL Projections</a></li><li><a href="/nfl/accuracy/">NFL Accuracy</a></li><li><a href="/nfl/rewind/">NFL Rewind</a></li><li><a href="/nfl/optimizer/">NFL Optimizer</a></li></ul></details></li>
       <li><details class="dd"><summary>NBA</summary>
         <ul><li><a href="/nba/">NBA Projections</a></li><li><a href="/nba/accuracy/">NBA Accuracy</a></li><li><a href="/nba/rewind/">NBA Rewind</a></li><li><a href="/nba/optimizer/">NBA Optimizer</a></li></ul></details></li>
       <li><details class="dd"><summary>MLB</summary>
@@ -585,7 +588,7 @@ body.free .prem-off { opacity: .45; pointer-events: none; }
       <ul class="nav-links">
         <li><a href="/#method">How it works</a></li>
         <li><a href="/#pricing">Pricing</a></li>
-        <li class="grp">NFL</li><li><a href="/nfl/">NFL Projections</a></li><li><a href="/nfl/accuracy/">NFL Accuracy</a></li><li><a href="/nfl/optimizer/">NFL Optimizer</a></li>
+        <li class="grp">NFL</li><li><a href="/nfl/">NFL Projections</a></li><li><a href="/nfl/accuracy/">NFL Accuracy</a></li><li><a href="/nfl/rewind/">NFL Rewind</a></li><li><a href="/nfl/optimizer/">NFL Optimizer</a></li>
         <li class="grp">NBA</li><li><a href="/nba/">NBA Projections</a></li><li><a href="/nba/accuracy/">NBA Accuracy</a></li><li><a href="/nba/rewind/">NBA Rewind</a></li><li><a href="/nba/optimizer/">NBA Optimizer</a></li>
         <li class="grp">MLB</li><li><a href="https://mlb.three7dfs.com">MLB Optimizer</a></li>
       </ul>
@@ -604,7 +607,11 @@ body.free .prem-off { opacity: .45; pointer-events: none; }
 
   <section class="wrap sec" aria-label="Site and slate">
     <div class="tools">
-      <select class="ctl" id="night" aria-label="Week" hidden><option value="">This week</option></select>
+      <div class="seg" id="mode" role="group" aria-label="This week or a past week" hidden>
+        <button type="button" data-mode="tonight" aria-pressed="true">This week</button>
+        <button type="button" data-mode="rewind" aria-pressed="false">Rewind</button>
+      </div>
+      <select class="ctl" id="night" aria-label="Past week" hidden></select>
       <div class="seg" id="site" role="group" aria-label="Site">
         <button type="button" data-site="dk" aria-pressed="true">DraftKings</button>
         <button type="button" data-site="fd" aria-pressed="false">FanDuel</button>
@@ -2940,6 +2947,18 @@ var T7New = (function () {
     document.body.classList.toggle("rewind", !!S.night);
     sortOptions();
   }
+  // [REWIND] the This week | Rewind switch drives the week picker
+  function setMode(mode, wk) {
+    document.querySelectorAll("#mode button").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.mode === mode)); });
+    var sel = $("night");
+    sel.hidden = mode !== "rewind";
+    document.body.classList.toggle("rewind-on", mode === "rewind");
+    var v = mode === "rewind" ? String(wk || (S.night || (sel.options[0] && sel.options[0].value) || "")) : "";
+    if (mode === "rewind" && !v) return;
+    if (v === String(S.night || "")) return;
+    sel.value = v; sel.dispatchEvent(new Event("change"));
+  }
+  $("mode").addEventListener("click", function (e) { var b = e.target.closest("button[data-mode]"); if (b && !busy) setMode(b.dataset.mode); });
   $("night").addEventListener("change", function () {
     if (busy) return;
     var v = this.value;
@@ -2947,7 +2966,7 @@ var T7New = (function () {
       S.night = v; D = d; result = null; $("results").hidden = true; F = [];
       if (!S.night && S.sort === "act") S.sort = "p";
       showMeta(); fillSlates();
-    }).catch(function () { msg("Couldn't load that week. Try again.", true); $("night").value = S.night || ""; });
+    }).catch(function () { msg("Couldn't load that week. Try again.", true); $("night").value = S.night || ""; if (!S.night) setMode("tonight"); });
   });
 
   // ---------- start ----------
@@ -2962,8 +2981,11 @@ var T7New = (function () {
     getIndex().then(function (idx) {
       idx = (idx || []).filter(function (n) { return n.week !== D.week; });
       if (!idx.length) return;
-      $("night").innerHTML = '<option value="">This week</option>' + idx.map(function (n) { return '<option value="' + esc(n.week) + '">Rewind: ' + esc(n.label) + "</option>"; }).join("");
-      $("night").hidden = false;
+      // [REWIND] This week | Rewind switch; Rewind shows the week picker (newest first)
+      $("night").innerHTML = idx.map(function (n) { return '<option value="' + esc(n.week) + '">' + esc(n.label) + "</option>"; }).join("");
+      $("mode").hidden = false;
+      var m = location.search.match(/[?&]week=(\d{1,2})(?!\d)/);   // from a Rewind page's "Rebuild this slate"
+      if (m && idx.some(function (n) { return String(n.week) === m[1]; })) setMode("rewind", m[1]);
     });
   }).catch(function () {
     $("meta").textContent = "Couldn't load this week's projections. Refresh to try again.";
