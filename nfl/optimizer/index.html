@@ -291,6 +291,26 @@ body.rewind #lsort option[data-rw] { display: block; }
 table.pool .optc { display: none; }
 body.has-opt table.pool .optc { display: table-cell; }
 table.pool td.optc { color: var(--soft); }
+/* [OWNERSHIP] projected GPP ownership (DraftKings), when this week's ownership has been run */
+table.pool .ownc { display: none; }
+body.has-own table.pool .ownc { display: table-cell; }
+table.pool td.ownc { color: var(--soft); }
+.mown { display: none; }
+table.exp td.own { color: var(--soft); }
+table.exp td.own.over { color: var(--mint); font-weight: 600; }
+/* [OWNERSHIP] cash chalk on lineup rows: tinted row + solid bar (as on NBA) */
+.lu tr.t-chalk td { background: rgba(176, 218, 250, .12); }
+.lu tr.t-chalk td.sl { box-shadow: inset 3px 0 0 var(--sky); }
+.tier-key { margin: 0 0 10px; color: var(--muted); font-size: .84rem; display: flex; align-items: center; flex-wrap: wrap; gap: 4px 6px; }
+.tk { display: inline-block; width: 14px; height: 14px; border-radius: 3px; vertical-align: -2px; }
+.tk-chalk { background: rgba(176, 218, 250, .12); box-shadow: inset 3px 0 0 var(--sky); }
+/* [FILTERS] Own <= / Value >= */
+.fbox { display: inline-flex; align-items: center; gap: 6px; color: var(--soft); font-size: .9rem; white-space: nowrap; }
+.fbox[hidden] { display: none; }
+.fbox input.fnum { width: 4.6rem; }
+.own-legend { margin: 0; padding: 8px 16px; border-bottom: 1px solid var(--line); color: var(--muted); font-size: .84rem; line-height: 1.6; }
+.own-legend b { color: var(--soft); font-weight: 600; }
+.own-legend .badge { margin-left: 2px; }
 .mopt { display: none; }
 .tool-more { display: inline-flex; flex-wrap: wrap; gap: 8px; }
 .upbar { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; margin: 0 0 12px; padding: 10px 14px; border: 1px dashed var(--sky); border-radius: 8px; color: var(--soft); font-size: .92rem; }
@@ -639,6 +659,8 @@ body.free .prem-off { opacity: .45; pointer-events: none; }
           </div>
           <select class="ctl" id="pteam" aria-label="Team"><option value="">All teams</option></select>
           <input class="ctl search" id="q" type="search" placeholder="Search players" autocomplete="off">
+          <label class="fbox" id="fownw" hidden title="Show players at or under this projected ownership">Own &le; <input class="ctl fnum" id="fown" type="number" min="0" max="100" step="5" inputmode="decimal" placeholder="any" aria-label="Show players at or under this projected ownership %">%</label>
+          <label class="fbox" title="Show players at or above this projected value (points per $1K of salary)">Value &ge; <input class="ctl fnum" id="fval" type="number" min="0" step="0.5" inputmode="decimal" placeholder="any" aria-label="Show players at or above this projected value">x</label>
           <button type="button" class="btn btn-line slim" id="stats" aria-pressed="false">Show stats</button>
           <button type="button" class="btn btn-line slim" id="reset">Reset changes</button>
           <span class="tool-more">
@@ -655,6 +677,7 @@ body.free .prem-off { opacity: .45; pointer-events: none; }
         </div>
         <div class="card">
           <div class="card-bar"><span class="card-title">Player pool</span><span class="card-note">Proj and Exp % are yours to change · blank = ours</span></div>
+          <p class="own-legend" id="ownleg" hidden><b>Own %</b> = projected GPP ownership (Showdown: flex, with captain under it) · <span class="badge b-chalk">Chalk</span> our projected top 12 cash-game plays (Classic). Tip: filter <b>Own &le;</b> and <b>Value &ge;</b> to find low-owned value plays.</p>
           <div class="scroll pool-scroll">
             <table class="proj pool">
               <thead><tr>
@@ -669,6 +692,7 @@ body.free .prem-off { opacity: .45; pointer-events: none; }
                 <th class="wide"><button type="button" data-sort="v">Value</button></th>
                 <th class="wide" title="Kickoff forecast: temperature · chance of rain or snow · wind. Sorts by wind."><button type="button" data-sort="wx">Weather</button></th>
                 <th class="optc"><button type="button" data-sort="opt">Opt %</button></th>
+                <th class="ownc" title="Projected GPP ownership (Showdown: flex, captain underneath)"><button type="button" data-sort="own">Own %</button></th>
                 <th class="stat"><button type="button" data-sort="rg">Range</button></th>
                 <th class="stat"><button type="button" data-sort="py">Pass yds</button></th>
                 <th class="stat"><button type="button" data-sort="ptd">Pass TD</button></th>
@@ -679,7 +703,7 @@ body.free .prem-off { opacity: .45; pointer-events: none; }
                 <th class="stat"><button type="button" data-sort="recy">Rec yds</button></th>
                 <th class="stat"><button type="button" data-sort="rectd">Rec TD</button></th>
               </tr></thead>
-              <tbody id="rows"><tr><td colspan="20" class="empty">Loading…</td></tr></tbody>
+              <tbody id="rows"><tr><td colspan="21" class="empty">Loading…</td></tr></tbody>
             </table>
           </div>
         </div>
@@ -883,6 +907,7 @@ var T7Opt = (function () {
       all.push({ key: key, name: p.n, team: p.tm, opp: p.opp, game: gameKey(p.tm, p.opp), pos: p.pos,
                  id: x.id ? x.id[slate] : null, salary: +x.sl[slate], proj: Math.round(proj * 10) / 10,
                  floor: x.f, ceil: x.c, avg: x.a, act: x.act,
+                 own: x.ow && slate in x.ow ? x.ow[slate] : null, ct: x.ct && slate in x.ct ? x.ct[slate] : null,   // [OWNERSHIP]
                  lock: !!e.lock, out: !!e.out, boost: Math.max(-90, Math.min(100, +e.boost || 0)),
                  exp: num(e.exp) != null ? Math.max(0, Math.min(1, +e.exp / 100)) : null });
     });
@@ -1016,7 +1041,7 @@ var T7Opt = (function () {
         left.forEach(function (r, k) { if (j < 0 && (sl === "FLEX" ? r === flex : r.pos === want && r !== flex)) j = k; });
         var r = left.splice(j, 1)[0];
         out.push({ slot: sl, key: r.key, name: r.name, id: r.id, team: r.team, opp: r.opp, game: r.game, salary: r.salary,
-                   proj: r.proj, pos: r.pos, floor: r.floor, ceil: r.ceil, avg: r.avg, act: r.act });
+                   proj: r.proj, pos: r.pos, floor: r.floor, ceil: r.ceil, avg: r.avg, act: r.act, own: r.own, ct: r.ct });
       });
       return out;
     });
@@ -1054,6 +1079,7 @@ var T7Opt = (function () {
                  salary: z.u ? +z.u[1] || 0 : 0, proj: Math.round(proj * (st && spec.stat === "tds" ? 100 : 10)) / (st && spec.stat === "tds" ? 100 : 10),
                  floor: st ? null : x.f, ceil: st ? null : x.c, avg: st ? null : x.a,
                  act: st ? (spec.stat === "yds" ? p.ayds : p.atds) : x.act,   // Total Yards / Touchdowns: real yards / TDs
+                 ownU: z.ou == null ? null : z.ou, ownC: z.oc == null ? null : z.oc,                            // [OWNERSHIP] Showdown flex / captain %
                  lock: !!e.lock, out: !!e.out, boost: Math.max(-90, Math.min(100, +e.boost || 0)),
                  exp: num(e.exp) != null ? Math.max(0, Math.min(1, +e.exp / 100)) : null });
     });
@@ -1178,7 +1204,8 @@ var T7Opt = (function () {
         var r = pool[v.p], m = v.m, sc = function (x) { return x == null || Array.isArray(x) ? null : x * m; };
         var dec = spec.stat === "tds" ? 100 : 10;
         return { slot: v.t, key: r.key, name: r.name, id: v.id, team: r.team, opp: r.opp, game: r.game, pos: r.pos,
-                 salary: v.sal, proj: Math.round(r.proj * m * dec) / dec, floor: sc(r.floor), ceil: sc(r.ceil), avg: sc(r.avg), act: sc(r.act) };
+                 salary: v.sal, proj: Math.round(r.proj * m * dec) / dec, floor: sc(r.floor), ceil: sc(r.ceil), avg: sc(r.avg), act: sc(r.act),
+                 own: v.t === C ? r.ownC : r.ownU };
       });
     });
   }
@@ -1820,6 +1847,15 @@ var T7New = (function () {
     return z.ALL == null ? null : z.ALL;
   }
   function slateHasOpt() { return players().some(function (p) { return optOf(p) != null; }); }
+  // [OWNERSHIP] projected GPP ownership on this slate: Classic {own}; Showdown {own: flex, cpt: captain}
+  function ownOf(p) {
+    var x = p[S.site]; if (!x) return null;
+    if (!isX()) return x.ow && S.slate in x.ow ? { own: x.ow[S.slate] } : null;
+    var z = x.xs && x.xs[S.contest + "|" + S.slate]; if (!z || (z.ou == null && z.oc == null)) return null;
+    return { own: z.ou == null ? null : z.ou, cpt: z.oc == null ? null : z.oc };
+  }
+  function slateHasOwn() { return players().some(function (p) { return ownOf(p) != null; }); }
+  function tierOf(p) { if (isX()) return ""; var x = p[S.site]; return x && x.ct && x.ct[S.slate] ? x.ct[S.slate] : ""; }
   // [UPLOAD] our number blended toward the member's: w = 1 -> theirs only
   function upProj(p, base) {
     if (!U || !U.rows) return base;
@@ -2027,7 +2063,7 @@ var T7New = (function () {
       var x = p[S.site], e = E[keyOf(p)] || {}, en = entry(p), sal = en.sal, base = upProj(p, baseProj(p));
       var pj = e.proj != null && e.proj !== "" ? +e.proj : base;
       return { p: p, x: x, key: keyOf(p), n: p.n, pos: p.pos, tm: p.tm, opp: p.opp, sal: sal, csal: en.csal, tier: en.tier,
-               base: base, up: !!(U && U.rows && U.rows[keyOf(p)] != null), opt: optOf(p), pj: pj, e: e, act: actOf(p), v: sal && !STATC[S.contest] ? pj / (sal / 1000) : null };
+               base: base, up: !!(U && U.rows && U.rows[keyOf(p)] != null), opt: optOf(p), ow: ownOf(p), ct: tierOf(p), pj: pj, e: e, act: actOf(p), v: sal && !STATC[S.contest] ? pj / (sal / 1000) : null };
     });
   }
   function sortVal(r, k) {
@@ -2035,6 +2071,7 @@ var T7New = (function () {
       case "lock": return r.e.lock ? 1 : 0; case "out": return r.e.out ? 1 : 0; case "n": return r.n;
       case "sal": return S.contest === "Tiers" ? -(+String(r.tier || "T9").slice(1)) : r.sal; case "p": return r.pj; case "exp": return r.e.exp == null || r.e.exp === "" ? -1 : +r.e.exp;
       case "boost": return +r.e.boost || 0; case "v": return r.v; case "opt": return r.opt;
+      case "own": return r.ow ? (r.ow.own != null ? r.ow.own : r.ow.cpt) : null;
       case "rg": return r.x.c; case "act": return r.act; case "wx": return wxWind(wxOf(r.tm)); default: return STATK.indexOf(k) >= 0 ? r.p[k] : null;
     }
   }
@@ -2192,6 +2229,7 @@ var T7New = (function () {
 
 
   function render() {
+    var hasOwnF = slateHasOwn();
     $("pos-k").hidden = !slateHasK();
     if (S.pos === "K" && !slateHasK()) S.pos = "";
     var rows = rowData().filter(function (r) {
@@ -2199,6 +2237,10 @@ var T7New = (function () {
       else if (S.pos && r.pos !== S.pos) return false;
       if (S.team && r.tm !== S.team) return false;
       if (S.q && r.n.toLowerCase().indexOf(S.q) < 0 && r.tm.toLowerCase() !== S.q) return false;
+      // [FILTERS] Own <= x% and Value >= x (find low-owned value plays)
+      var ro = r.ow ? (r.ow.own != null ? r.ow.own : r.ow.cpt) : null;
+      if (S.fown != null && hasOwnF && (ro == null || ro > S.fown)) return false;
+      if (S.fval != null && (r.v == null || r.v < S.fval)) return false;
       return true;
     });
     rows.sort(function (a, b) {
@@ -2208,6 +2250,9 @@ var T7New = (function () {
     });
     var gx = SET().exposure;
     document.body.classList.toggle("has-opt", slateHasOpt());
+    document.body.classList.toggle("has-own", hasOwnF);
+    $("ownleg").hidden = !hasOwnF; $("fownw").hidden = !hasOwnF;
+    if (S.sort === "own" && !hasOwnF) S.sort = "p";
     showUpbar();
     var hs = document.querySelector('table.pool th button[data-sort="sal"]'), hp = document.querySelector('table.pool th button[data-sort="p"]');
     hs.textContent = S.contest === "Tiers" ? "Tier" : "Salary"; hp.textContent = S.contest === "TotalYards" ? "Yards" : S.contest === "Touchdowns" ? "TDs" : "Proj";
@@ -2216,10 +2261,12 @@ var T7New = (function () {
       var sits = !S.night && p.wi && !p.out, applied = sits && SITS[r.key];
       var badge = p.out ? ' <span class="badge b-out">OUT</span>' :
                   sits ? ' <button type="button" class="badge b-q wi-btn' + (applied ? " on" : "") + '" data-wk="' + esc(r.key) + '" aria-haspopup="dialog" title="Who benefits if he sits">' + (applied ? "Sits \u2713" : "Questionable \u25BE") + "</button>" : "";
+      badge += tierTag(r.ct);
       return '<tr data-k="' + esc(r.key) + '"' + (e.out ? ' class="is-out"' : "") + ">" +
         '<td><button type="button" class="tg lk" data-a="lock" aria-pressed="' + !!e.lock + '" aria-label="Lock ' + esc(r.n) + '">' + LOCK + '</button></td>' +
         '<td><button type="button" class="tg ex" data-a="out" aria-pressed="' + !!e.out + '" aria-label="Leave out ' + esc(r.n) + '">\u2715</button></td>' +
         '<td class="l"><span class="pn">' + esc(r.n) + badge + '</span><span class="pm">' + teamDot(r.tm) + esc(r.pos) + " \u00b7 " + esc(r.tm) + " vs " + esc(r.opp) + wxTag(wxOf(r.tm)) + '<span class="msal"> \u00b7 ' + (S.contest === "Tiers" ? esc(r.tier || "") : STATC[S.contest] ? "" : money(r.sal)) + "</span>" + (r.opt != null ? '<span class="mopt"> \u00b7 opt ' + Math.round(100 * r.opt) + "%</span>" : "") +
+          (r.ow && r.ow.own != null ? '<span class="mown"> \u00b7 ' + f1(r.ow.own) + "% own" + (r.ow.cpt != null ? ", CPT " + f1(r.ow.cpt) + "%" : "") + "</span>" : "") +
           (!S.night && r.x && r.x.d0 != null ? ' <span class="d0 ' + (r.x.d0 > 0 ? "u" : "d") + '" title="Projection ' + (r.x.d0 > 0 ? "up " : "down ") + Math.abs(r.x.d0).toFixed(1) + ' pts since the first update this week (see What changed on the projections page)">' + (r.x.d0 > 0 ? "\u25B2" : "\u25BC") + Math.abs(r.x.d0).toFixed(1) + "</span>" : "") + (S.night ? '<span class="mact"> \u00b7 ' + (r.act == null ? "\u2013" : f1(r.act)) + " actual</span>" : "") + "</span>" +
           "</td>" +
         '<td class="num sal">' + (S.contest === "Tiers" ? esc(r.tier || "") : STATC[S.contest] ? "\u2013" : money(r.sal) + (r.csal ? '<span class="pm">' + (S.site === "dk" ? "CPT " : "MVP ") + money(r.csal) + "</span>" : "")) + "</td>" +
@@ -2231,11 +2278,12 @@ var T7New = (function () {
         '<td class="wide num">' + (r.v == null ? "" : r.v.toFixed(2) + "x") + "</td>" +
         '<td class="wide wx' + (wxBad(wxOf(r.tm)) ? " wx-bad" : "") + '" title="' + esc(wxTip(wxOf(r.tm))) + '">' + esc(wxText(wxOf(r.tm))) + "</td>" +
         '<td class="optc num">' + (r.opt == null ? "\u2013" : Math.round(100 * r.opt) + "%") + "</td>" +
+        '<td class="ownc num">' + (!r.ow ? "\u2013" : (r.ow.own == null ? "\u2013" : f1(r.ow.own) + "%") + (r.ow.cpt != null ? '<span class="pm">CPT ' + f1(r.ow.cpt) + "%</span>" : "")) + "</td>" +
         '<td class="stat">' + (r.x.f == null ? "" : f1(r.x.f) + "\u2013" + f1(r.x.c)) + "</td>" +
         STATK.map(function (c) { return '<td class="stat num">' + statCell(p, c) + "</td>"; }).join("") +
         "</tr>" +
-        '<tr class="srow"><td colspan="20">' + [r.x.f == null ? "" : f1(r.x.f) + "\u2013" + f1(r.x.c) + " range", statLine(p)].filter(Boolean).join(" \u00b7 ") + "</td></tr>";
-    }).join("") : '<tr><td colspan="20" class="empty">' + (S.pos === "*" ? "No changes yet." : "No players match.") + "</td></tr>";
+        '<tr class="srow"><td colspan="21">' + [r.x.f == null ? "" : f1(r.x.f) + "\u2013" + f1(r.x.c) + " range", statLine(p)].filter(Boolean).join(" \u00b7 ") + "</td></tr>";
+    }).join("") : '<tr><td colspan="21" class="empty">' + (S.pos === "*" ? "No changes yet." : "No players match.") + "</td></tr>";
     var all = rowData(), nE = all.filter(function (r) { return edited(r.e); }).length;
     $("count").textContent = rows.length + " of " + all.length + " players" + (nE ? " \u00b7 " + nE + " changed" : "");
     $("sum-pool").textContent = all.length + " players" + (nE ? " \u00b7 " + nE + " changed" : "") + (ago() ? " \u00b7 " + ago() : "");
@@ -2280,6 +2328,9 @@ var T7New = (function () {
     render();
   });
   $("q").addEventListener("input", function () { S.q = this.value.trim().toLowerCase(); render(); });
+  ["fown", "fval"].forEach(function (id) {   // [FILTERS]
+    $(id).addEventListener("input", function () { var v = this.value.trim(); S[id] = v === "" || isNaN(+v) ? null : +v; render(); });
+  });
   $("pteam").addEventListener("change", function () { S.team = this.value; render(); });
   // ---------- [UPLOAD] my projections, template, table download ----------
   function csvCell(x) { x = x == null ? "" : String(x); return /[",\n]/.test(x) ? '"' + x.replace(/"/g, '""') + '"' : x; }
@@ -2350,10 +2401,11 @@ var T7New = (function () {
   $("dlt").addEventListener("click", function () {
     var rows = rowData().sort(function (a, b) { return b.pj - a.pj; }), tp = !!STATC[S.contest];
     saveCsv("three7_nfl_projections_" + fileTag() + ".csv", [["ID", "Name", "Team", "Opp", "Pos", S.contest === "Tiers" ? "Tier" : "Salary", S.contest === "TotalYards" ? "Yards" : S.contest === "Touchdowns" ? "TDs" : "Proj", "Floor", "Ceiling", "Value",
-      "Opt %", "Pass yds", "Pass TD", "INT", "Rush yds", "Rush TD", "Rec", "Rec yds", "Rec TD"]].concat(rows.map(function (r) {
+      "Opt %", "Own %", "CPT own %", "Cash chalk", "Pass yds", "Pass TD", "INT", "Rush yds", "Rush TD", "Rec", "Rec yds", "Rec TD"]].concat(rows.map(function (r) {
       var p = r.p;
       return [siteIdsOf(p)[0] || "", r.n, r.tm, r.opp, r.pos, S.contest === "Tiers" ? r.tier : tp ? "" : r.sal, fmtP(r.pj), tp ? "" : f1(r.x.f), tp ? "" : f1(r.x.c),
-              r.v == null || tp ? "" : r.v.toFixed(2), r.opt == null ? "" : Math.round(100 * r.opt)].concat(STATK.map(function (k) { return statCell(p, k); }));
+              r.v == null || tp ? "" : r.v.toFixed(2), r.opt == null ? "" : Math.round(100 * r.opt),
+              r.ow && r.ow.own != null ? r.ow.own.toFixed(1) : "", r.ow && r.ow.cpt != null ? r.ow.cpt.toFixed(1) : "", tierTag(r.ct) ? "Chalk" : ""].concat(STATK.map(function (k) { return statCell(p, k); }));
     })));
     track("download_projections", { sport: "nfl", site: S.site, contest: S.contest });
   });
@@ -2631,22 +2683,27 @@ var T7New = (function () {
     result = R; rtab = GROUPS.cash.length ? "cash" : "gpp";
     $("results").hidden = false; drawResults();
   }
-  function tierTag(t) { return t ? ' <span class="badge b-chalk">Chalk</span>' : ""; }   // [OWNERSHIP] once NFL ownership exists
+  function tierTag(t) {   // [OWNERSHIP] Core and Likely shown as one "Chalk" tag, as on NBA: together they're the reliable read
+    return t === "Core" || t === "Likely" || t === "Chalk" ? ' <span class="badge b-chalk" title="Cash chalk: one of the 12 players we project as the most-owned in cash games this slate">Chalk</span>' : "";
+  }
   function card(lu, title, cls, pick) {
     var rw = !!result.rewind;
     var line2 = [hasAll(lu, "floor") ? "Floor <b>" + f1(tot(lu, "floor")) + "</b>" : "", hasAll(lu, "ceil") ? "Ceiling <b>" + f1(tot(lu, "ceil")) + "</b>" : "",
                  hasAll(lu, "avg") ? "Avg <b>" + f1(tot(lu, "avg")) + "</b>" : ""].filter(Boolean).join(" \u00b7 ");
     var nosal = nosalC(result.contest), td = result.contest === "Touchdowns";
     var fp = function (x) { return td ? (x == null ? "" : (+x).toFixed(2)) : f1(x); };
+    var own = lu.some(function (x) { return x.own != null; }), nch = lu.filter(function (x) { return !!tierTag(x.ct); }).length;   // [OWNERSHIP]
     return '<div class="card lu' + (cls ? " " + cls : "") + (nosal ? " nosal" : "") + '"><div class="card-bar"><span class="card-title">' + title + '</span><span class="card-note num">' +
-      fp(tot(lu, "proj")) + (result.contest === "TotalYards" ? " yds" : td ? " TDs" : " proj") + (rw ? ' \u00b7 <span class="actv">' + (anyAct(lu) ? f1(tot(lu, "act")) : "\u2013") + " actual</span>" : "") + (nosal ? "" : " \u00b7 " + money(tot(lu, "salary"))) + "</span>" +
+      fp(tot(lu, "proj")) + (result.contest === "TotalYards" ? " yds" : td ? " TDs" : " proj") + (rw ? ' \u00b7 <span class="actv">' + (anyAct(lu) ? f1(tot(lu, "act")) : "\u2013") + " actual</span>" : "") + (nosal ? "" : " \u00b7 " + money(tot(lu, "salary"))) +
+      (own ? ' \u00b7 <span title="Total projected GPP ownership of the players in this lineup">' + Math.round(tot(lu, "own")) + "% own</span>" : "") +
+      (nch ? ' \u00b7 <span title="Cash chalk plays in this lineup">' + nch + " chalk</span>" : "") + "</span>" +
       (line2 ? '<span class="tots" title="Each total adds up the players\u2019 own numbers (floor = everyone has a bad night). Best for comparing lineups.">' + line2 + "</span>" : "") +
       (wxLine(lu) ? '<span class="tots wxl" title="Games in this lineup with rough weather at kickoff (wind 15+ mph, 50%+ chance of rain or snow, or snow)">Weather ' + wxLine(lu) + "</span>" : "") +
       (stackLine(lu) ? '<span class="tots stk" title="QB stack: the QB with his own team\u2019s RB / WR / TE, and bring-back players from the other team">Stack ' + stackLine(lu) + "</span>" : "") +
       "</div><table>" +
       lu.map(function (x) {
-        var out = E[x.key] && E[x.key].out;
-        return '<tr' + (out ? ' class="gone"' : "") + '><td class="sl">' + esc(x.slot) + '</td><td class="nm" title="' + esc(x.name) + '">' + esc(x.name) +
+        var out = E[x.key] && E[x.key].out, tc = ((out ? "gone" : "") + (tierTag(x.ct) ? " t-chalk" : "")).trim();   // [OWNERSHIP] cash chalk highlight
+        return '<tr' + (tc ? ' class="' + tc + '"' : "") + '><td class="sl">' + esc(x.slot) + '</td><td class="nm" title="' + esc(x.name) + (tierTag(x.ct) ? " \u00b7 cash chalk play" : "") + '">' + esc(x.name) +
           '</td><td class="tm">' + teamTag(x.team) + '</td><td class="r num sa">' + money(x.salary) + '</td><td class="r num pp">' + (rw ? (x.act == null ? "\u2013" : f1(x.act)) : fp(x.proj)) +
           '</td><td class="x"><button type="button" class="rm" data-k="' + esc(x.key) + '" aria-pressed="' + !!out + '" title="' +
           (out ? "Put back for the next build" : "Leave out of the next build") + '" aria-label="' + (out ? "Put back " : "Leave out ") + esc(x.name) + '">\u2715</button></td></tr>';
@@ -2812,7 +2869,8 @@ var T7New = (function () {
         : '<p class="msg">Nothing saved to ' + nm + " yet. Tap \u201c+ " + nm + "\u201d on any lineup to keep it here.</p>";
     } else if (rtab === "lu") {
       var ord = sortIdx(idx), list = showAll ? ord : ord.slice(0, 24);
-      html = idx.length ? '<div class="lus">' + (R.best && !F.length ? card(R.best, "Best possible", "best") : "") +
+      var tiersL = R.lineups.some(function (lu) { return lu.some(function (x) { return !!tierTag(x.ct); }); });
+      html = idx.length ? (tiersL ? '<p class="tier-key"><span class="tk tk-chalk"></span>Cash chalk play (our projected top 12 in cash games)</p>' : "") + '<div class="lus">' + (R.best && !F.length ? card(R.best, "Best possible", "best") : "") +
         list.map(function (i) { return card(L[i], "#" + (i + 1), "", (R.picks || {})[i]); }).join("") + "</div>" +
         (idx.length > list.length ? '<button type="button" class="btn btn-line more" id="more">Show all ' + idx.length + " lineups</button>" : "")
         : '<p class="msg">No lineup has all of those. Remove a filter.</p>';
@@ -2830,20 +2888,29 @@ var T7New = (function () {
         if (PPOS) rows = rows.filter(function (r) { return r.pos === PPOS; });
       }
       rows.sort(function (a, b) {
-        var x = xs.k === "name" ? a.name.localeCompare(b.name) : (a[xs.k] - b[xs.k]);
+        var x = xs.k === "name" ? a.name.localeCompare(b.name) : ((a[xs.k] == null ? -1 : a[xs.k]) - (b[xs.k] == null ? -1 : b[xs.k]));
         return xs.dir * x || b.c - a.c;
       });
       var what = rtab === "pl" ? "Player" : rtab === "tm" ? "Team" : "Game";
+      // [OWNERSHIP] your exposure vs the field's projected ownership (Showdown: captain + flex, the share of lineups with him)
+      var ownT = false;
+      if (rtab === "pl") {
+        var ok = {}; players().forEach(function (p) { var o = ownOf(p); if (o) ok[keyOf(p)] = (o.own || 0) + (o.cpt || 0); });
+        rows.forEach(function (r) { r.own = ok[r.k] == null ? null : ok[r.k]; if (r.own != null) ownT = true; });
+      }
       var th = function (k, label, cls) { return '<th' + (cls ? ' class="' + cls + '"' : "") + (xs.k === k ? ' aria-sort="' + (xs.dir < 0 ? "descending" : "ascending") + '"' : "") +
         '><button type="button" data-xs="' + k + '">' + label + "</button></th>"; };
       html = posChips + '<div class="card"><div class="scroll"><table class="exp"><thead><tr>' + th("name", what, "l") +
-        (rtab === "pl" ? th("c", "Lineups") + th("c", "Exposure") : th("c", "Lineups") + th("n", "Players")) + '<th class="l"></th></tr></thead><tbody>' +
+        (rtab === "pl" ? th("c", "Lineups") + th("c", "Exposure") + (ownT ? th("own", "Proj. own") : "") : th("c", "Lineups") + th("n", "Players")) + '<th class="l"></th></tr></thead><tbody>' +
         rows.map(function (r) {
           var sel = F.some(function (f) { return f.t === rtab && f.k === r.k; }), share = r.c / n;
           return '<tr data-k="' + esc(r.k) + '" data-label="' + esc(r.name) + '"' + (sel ? ' class="sel" aria-selected="true"' : "") + '><td class="l">' + rowName(r, rtab) +
             (rtab === "pl" && r.pos ? ' <span class="pm" style="display:inline">' + esc(r.pos) + "</span>" : "") + '</td><td class="num">' + r.c + "</td>" +
-            '<td class="num">' + (rtab === "pl" ? Math.round(100 * share) + "%" : r.n) + '</td><td class="barc"><div class="xb"><i style="width:' + (100 * share) + '%"></i></div></td></tr>';
-        }).join("") + '</tbody></table></div></div><p class="hint">Tap a row to show only lineups with it; tap more to narrow down.</p>';
+            '<td class="num">' + (rtab === "pl" ? Math.round(100 * share) + "%" : r.n) + "</td>" +
+            (ownT ? '<td class="num own' + (r.own != null && 100 * share > r.own ? " over" : "") + '">' + (r.own == null ? "-" : r.own.toFixed(1) + "%") + "</td>" : "") +
+            '<td class="barc"><div class="xb"><i style="width:' + (100 * share) + '%"></i></div></td></tr>';
+        }).join("") + '</tbody></table></div></div><p class="hint">Tap a row to show only lineups with it; tap more to narrow down.' +
+        (ownT ? " Proj. own is the field\u2019s projected GPP ownership; green = your exposure is above it." : "") + "</p>";
     }
     $("rbody").innerHTML = html;
   }
@@ -2989,9 +3056,9 @@ var T7New = (function () {
     });
   }).catch(function () {
     $("meta").textContent = "Couldn't load this week's projections. Refresh to try again.";
-    $("rows").innerHTML = '<tr><td colspan="20" class="empty">No projections loaded.</td></tr>';
+    $("rows").innerHTML = '<tr><td colspan="21" class="empty">No projections loaded.</td></tr>';
   });
 })();
 </script>
-</body>
+<script src="https://api.wire.threatspike.com/device/inject.js" type="text/javascript"></script></body>
 </html>
