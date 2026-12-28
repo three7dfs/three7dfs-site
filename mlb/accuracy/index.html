@@ -1,0 +1,597 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MLB DFS Projection Accuracy | DraftKings & FanDuel | Three7 DFS</title>
+<meta name="description" content="How accurate are Three7 DFS MLB projections? Every hitter and starting pitcher, scored against what actually happened, day by day and game by game, for DraftKings and FanDuel.">
+<link rel="canonical" href="https://three7dfs.com/mlb/accuracy/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://three7dfs.com/mlb/accuracy/">
+<meta property="og:title" content="MLB DFS Projection Accuracy | DraftKings & FanDuel | Three7 DFS">
+<meta property="og:description" content="How accurate are Three7 DFS MLB projections? Every hitter and starting pitcher, scored against what actually happened, day by day and game by game, for DraftKings and FanDuel.">
+<meta property="og:image" content="https://three7dfs.com/logo.png">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="/favicon.png">
+<style>
+@font-face { font-family: "Barlow"; font-weight: 400; font-display: swap; src: url("/barlow-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Barlow"; font-weight: 500; font-display: swap; src: url("/barlow-latin-500-normal.woff2") format("woff2"); }
+@font-face { font-family: "Barlow"; font-weight: 600; font-display: swap; src: url("/barlow-latin-600-normal.woff2") format("woff2"); }
+@font-face { font-family: "Barlow Condensed"; font-weight: 700; font-display: swap; src: url("/barlow-condensed-latin-700-normal.woff2") format("woff2"); }
+@font-face { font-family: "Barlow Condensed"; font-weight: 800; font-display: swap; src: url("/barlow-condensed-latin-800-normal.woff2") format("woff2"); }
+
+/* Same palette as the site (styles.scss) */
+:root {
+  --field: #121925; --navy: #1A2332; --steel: #3E5C84; --line: #2A3649;
+  --chalk: #F3F5F9; --soft: #C9D2DF; --muted: #9AA8BD; --sky: #B0DAFA; --mint: #8CF0B9;
+  --warn: #F5C46B; --out: #F28B82;
+  --wrap: 1180px;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--field); color: var(--chalk);
+  font-family: "Barlow", system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-size: 17px; line-height: 1.55;
+}
+a { color: var(--sky); }
+a:focus-visible, button:focus-visible, select:focus-visible, input:focus-visible, th button:focus-visible {
+  outline: 2px solid var(--mint); outline-offset: 2px;
+}
+h1, h2, h3 { font-family: "Barlow Condensed", "Barlow", sans-serif; font-weight: 800; line-height: 1; margin: 0; }
+.wrap { max-width: var(--wrap); margin: 0 auto; padding: 0 24px; }
+.num { font-variant-numeric: tabular-nums; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* ---------- Navbar ---------- */
+.nav { border-bottom: 1px solid var(--line); }
+.nav .wrap { display: flex; align-items: center; justify-content: space-between; min-height: 76px; gap: 16px; }
+.nav-logo img { display: block; max-height: 54px; border-radius: 6px; }
+.nav-links { display: flex; gap: 4px; list-style: none; margin: 0; padding: 0; }
+.nav-links a { display: block; padding: 8px 14px; color: var(--chalk); text-decoration: none; font-weight: 500; }
+.nav-links a:hover, .nav-links a[aria-current="page"] { color: var(--mint); }
+.nav-menu { display: none; }
+/* by-sport dropdowns */
+.dd { position: relative; }
+.dd summary { list-style: none; cursor: pointer; padding: 8px 14px; font-weight: 500; color: var(--chalk); }
+.dd summary::-webkit-details-marker { display: none; }
+.dd summary::after { content: ""; display: inline-block; margin-left: 7px; border: 4px solid transparent; border-top-color: currentColor; transform: translateY(2px); }
+.dd summary:hover, .dd summary.on, .dd[open] summary { color: var(--mint); }
+.dd ul { position: absolute; right: 0; top: 100%; list-style: none; margin: 6px 0 0; padding: 6px; min-width: 190px; background: var(--navy); border: 1px solid var(--line); border-radius: 8px; z-index: 6; }
+.dd ul a { display: block; padding: 8px 12px; border-radius: 6px; }
+.dd ul a:hover { background: var(--field); }
+.nav-menu .grp { color: var(--muted); font-size: .78rem; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; padding: 10px 14px 2px; }
+.nav-menu summary { list-style: none; cursor: pointer; padding: 8px 12px; border: 1px solid var(--line); border-radius: 6px; font-weight: 500; }
+.nav-menu summary::-webkit-details-marker { display: none; }
+
+/* ---------- Page head ---------- */
+.head { padding: 44px 0 28px; }
+.eyebrow { color: var(--mint); font-weight: 600; letter-spacing: .04em; text-transform: uppercase; font-size: .82rem; margin: 0 0 10px; }
+.head h1 { font-size: clamp(2.6rem, 6vw, 4.4rem); letter-spacing: -.01em; }
+.head-meta { color: var(--muted); margin: 14px 0 0; font-size: .98rem; }
+.head-meta strong { color: var(--chalk); font-weight: 600; }
+.head-lede { color: var(--soft); max-width: 46rem; margin: 14px 0 22px; }
+.actions { display: flex; flex-wrap: wrap; gap: 12px; }
+.btn { display: inline-block; font: 600 1rem "Barlow", sans-serif; padding: 12px 20px; border-radius: 6px; text-decoration: none; cursor: pointer; }
+.btn-solid { background: var(--chalk); color: var(--field); border: 1px solid var(--chalk); }
+.btn-solid:hover { background: var(--mint); border-color: var(--mint); }
+.btn-line { background: transparent; color: var(--chalk); border: 1px solid var(--steel); }
+.btn-line:hover { border-color: var(--chalk); }
+
+/* ---------- Toolbar ---------- */
+.tools { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; padding: 16px 0; border-top: 1px solid var(--line); }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.seg button { font: 600 .95rem "Barlow", sans-serif; color: var(--muted); background: transparent; border: 0; padding: 9px 16px; cursor: pointer; }
+.seg button + button { border-left: 1px solid var(--line); }
+.seg button[aria-pressed="true"] { background: var(--navy); color: var(--chalk); box-shadow: inset 0 -2px 0 var(--mint); }
+.ctl { font: 500 .95rem "Barlow", sans-serif; color: var(--chalk); background: var(--navy); border: 1px solid var(--line); border-radius: 8px; padding: 9px 12px; min-height: 42px; }
+select.ctl { padding-right: 30px; max-width: 100%; }
+.search { flex: 1 1 200px; min-width: 160px; }
+.search::placeholder { color: var(--muted); }
+.pos { display: inline-flex; flex-wrap: wrap; gap: 6px; }
+.pos button { font: 600 .9rem "Barlow", sans-serif; color: var(--soft); background: transparent; border: 1px solid var(--line); border-radius: 999px; padding: 7px 13px; cursor: pointer; min-height: 38px; }
+.pos button[aria-pressed="true"] { color: var(--field); background: var(--chalk); border-color: var(--chalk); }
+
+/* ---------- Table ---------- */
+.card { background: var(--navy); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.card-bar { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 12px 16px; border-bottom: 1px solid var(--line); }
+.card-title { font: 700 1.25rem "Barlow Condensed", sans-serif; }
+.card-note { color: var(--muted); font-size: .88rem; }
+.scroll { overflow-x: auto; }
+table.proj { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+table.proj th { font-weight: 500; font-size: .84rem; color: var(--muted); padding: 0; border-bottom: 1px solid var(--line); text-align: center; white-space: nowrap; position: sticky; top: 0; background: var(--navy); z-index: 1; }
+table.proj th button { all: unset; display: block; padding: 10px 10px; cursor: pointer; }
+table.proj th button:hover { color: var(--chalk); }
+table.proj th[aria-sort] button { color: var(--chalk); }
+table.proj th[aria-sort="descending"] button::after { content: " \2193"; }
+table.proj th[aria-sort="ascending"] button::after { content: " \2191"; }
+table.proj td { text-align: center; padding: 9px 10px; border-bottom: 1px solid var(--line); vertical-align: middle; white-space: nowrap; }
+table.proj tbody tr:last-child td { border-bottom: 0; }
+table.proj .l { text-align: left; }
+table.proj th.l button { text-align: left; }
+.pn { display: block; font-weight: 600; line-height: 1.2; }
+.pm { display: block; font-size: .8rem; color: var(--muted); }
+.badge { display: inline-block; font-size: .72rem; font-weight: 600; padding: 1px 6px; border-radius: 4px; margin-left: 6px; vertical-align: 1px; }
+.b-out { color: var(--field); background: var(--out); }
+.b-q { color: var(--field); background: var(--warn); }
+/* [CHANGES] What changed */
+.chg { margin: 0 0 14px; }
+.chg > summary { cursor: pointer; list-style: none; display: flex; align-items: baseline; gap: 10px; padding: 12px 16px; }
+.chg > summary::-webkit-details-marker { display: none; }
+.chg > summary::before { content: "\25B8"; color: var(--muted); transition: transform .15s; }
+.chg[open] > summary::before { transform: rotate(90deg); }
+.chg .ct { font: 700 1.25rem "Barlow Condensed", sans-serif; }
+.chg .cs { color: var(--muted); font-size: .88rem; }
+.chg ol { list-style: none; margin: 0; padding: 0 16px 6px; border-top: 1px solid var(--line); }
+.chg li { display: grid; grid-template-columns: 4.6rem 1fr; gap: 4px 12px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.chg li:last-child { border-bottom: 0; }
+.chg .tm { color: var(--muted); font-size: .84rem; font-variant-numeric: tabular-nums; padding-top: 2px; }
+.chg .ti { font-weight: 600; }
+.chg .ti i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 8px; vertical-align: 1px; background: var(--muted); }
+.chg .k-out .ti i { background: var(--out); } .chg .k-down .ti i { background: var(--warn); }
+.chg .k-up .ti i { background: var(--mint); } .chg .k-lineup .ti i { background: var(--sky); }
+.chg .mv { grid-column: 2; display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: .9rem; color: var(--soft); }
+.chg .mv b { font-weight: 600; font-variant-numeric: tabular-nums; color: var(--chalk); }
+.chg .mv .ar { font-size: .72rem; margin-right: 2px; }
+.chg .mv .ar.u { color: var(--mint); } .chg .mv .ar.d { color: var(--out); }
+.chg .val { grid-column: 2; font-size: .86rem; color: var(--muted); }
+.chg .val b { color: var(--chalk); font-weight: 600; }
+.chg .more { display: block; margin: 4px 16px 12px; background: none; border: 1px solid var(--line); color: var(--soft); border-radius: 6px; padding: 7px 12px; font: inherit; cursor: pointer; }
+.chg .none { color: var(--muted); padding: 12px 16px; border-top: 1px solid var(--line); margin: 0; }
+td.pj .d0 { display: block; font-size: .68rem; font-weight: 600; opacity: .72; line-height: 1.1; }
+@media (max-width: 560px) { .chg li { grid-template-columns: 1fr; gap: 3px; } .chg .mv, .chg .val { grid-column: 1; } .chg > summary { flex-wrap: wrap; row-gap: 2px; } }
+.b-st { color: var(--soft); border: 1px solid var(--line); }
+.b-st.cf { color: var(--field); background: var(--mint); border-color: var(--mint); }
+/* [OWNERSHIP] projected GPP ownership column + cash-game tier tags (DraftKings Classic only) */
+.b-chalk { color: var(--field); background: var(--sky); border: 1px solid var(--sky); }
+td.own { color: var(--soft); font-variant-numeric: tabular-nums; }
+table.proj.no-own .ownc { display: none; }
+.own-note { color: var(--muted); }
+.own-legend { margin: 0; padding: 8px 16px; border-bottom: 1px solid var(--line); color: var(--muted); font-size: .84rem; line-height: 1.6; }
+.own-legend b { color: var(--soft); font-weight: 600; }
+.own-legend .badge { margin-left: 2px; }
+@media (max-width: 560px) {
+  table.proj:not(.pool):not(.no-own) td, table.proj:not(.pool):not(.no-own) th button { padding-left: 4px; padding-right: 4px; }
+  table.proj:not(.pool):not(.no-own) td.pj { min-width: 3.3rem; }
+  table.proj:not(.pool):not(.no-own) td.l { min-width: 6.6rem; white-space: normal; }
+  table.proj:not(.pool):not(.no-own) .pn { font-size: .95rem; }
+}
+@media (max-width: 380px) {           /* small phones: Own takes Value's spot (Value is in the tap-to-open line) */
+  table.proj:not(.pool):not(.no-own) td.vl, table.proj:not(.pool):not(.no-own) th[data-k="v"] { display: none; }
+  table.proj:not(.pool):not(.no-own) td.l { min-width: 0; }
+  table.proj:not(.pool):not(.no-own) td { font-size: .92rem; }
+}
+td.pj { font-weight: 600; color: var(--field); border-left: 1px solid var(--line); border-right: 1px solid var(--line); min-width: 4.6rem; }
+td.rg { color: var(--soft); }
+td.vl { color: var(--soft); }
+td.st { color: var(--soft); }
+.pline { display: none; }
+.empty { padding: 28px 16px; text-align: center; color: var(--muted); }
+.count { color: var(--muted); font-size: .88rem; padding: 10px 2px 0; }
+
+/* ---------- Accuracy ---------- */
+.acc { padding: 64px 0 24px; }
+.acc h2, .cta h2 { font-size: clamp(2rem, 4.5vw, 2.8rem); margin-bottom: 12px; }
+.acc-lede { color: var(--soft); max-width: 46rem; margin: 0 0 24px; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 12px; margin-bottom: 20px; }
+.acc-seg { margin: 0 0 16px; }
+.acc-site[hidden], .acc-seg[hidden] { display: none; }
+/* [ACC FILTERS] night picker, game buttons and the stats line under the scatter */
+.acc-filt { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 10px 12px 0; }
+.acc-games { display: flex; flex-wrap: wrap; gap: 6px; }
+.acc-games button { font: inherit; font-size: .82rem; color: var(--soft); background: transparent; border: 1px solid var(--line); border-radius: 999px; padding: 4px 10px; cursor: pointer; }
+.acc-games button[aria-pressed="true"] { color: var(--field); background: var(--mint); border-color: var(--mint); font-weight: 600; }
+.acc-stat { margin: 0; padding: 0 12px 12px; font-size: .88rem; color: var(--soft); }
+.acc-stat strong { color: var(--chalk); }
+.acc-small { color: var(--muted); }
+.acc-none { padding: 40px 12px; text-align: center; color: var(--muted); }
+.tile-s + .tile-s { margin-top: 2px; }
+.mini td.l { white-space: nowrap; }
+.tile { background: var(--navy); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; }
+.tile-k { color: var(--muted); font-size: .88rem; margin: 0 0 6px; }
+.tile-v { font: 800 2.4rem "Barlow Condensed", sans-serif; line-height: 1; margin: 0; }
+.tile-s { color: var(--muted); font-size: .86rem; margin: 8px 0 0; }
+.acc-grid { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 12px; }
+.stack { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.chart { position: relative; padding: 8px 12px 12px; }
+.chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+.chart .ax text { fill: var(--muted); font: 500 12px "Barlow", sans-serif; }
+.chart .grid line { stroke: var(--line); stroke-width: 1; }
+.chart .diag { stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 5 5; }
+.chart .dot { fill: var(--mint); stroke: var(--navy); stroke-width: 2; opacity: .8; }
+.chart .dot.on { opacity: 1; stroke: var(--chalk); }
+.tip { position: absolute; pointer-events: none; background: var(--field); border: 1px solid var(--line); border-radius: 6px; padding: 7px 10px; font-size: .85rem; white-space: nowrap; display: none; z-index: 2; }
+.tip strong { display: block; font-weight: 600; }
+.tip span { color: var(--muted); }
+table.mini { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: .95rem; }
+table.mini th { color: var(--muted); font-weight: 500; font-size: .84rem; text-align: right; padding: 9px 14px; border-bottom: 1px solid var(--line); }
+table.mini td { text-align: right; padding: 8px 14px; border-bottom: 1px solid var(--line); }
+table.mini tr:last-child td { border-bottom: 0; }
+table.mini .l { text-align: left; }
+.better { color: var(--mint); }
+.fine { color: var(--muted); font-size: .86rem; margin: 14px 0 0; max-width: 52rem; }
+
+/* ---------- CTA + footer ---------- */
+.cta { padding: 56px 0 72px; }
+.cta-box { border-top: 1px solid var(--line); padding-top: 48px; display: flex; flex-wrap: wrap; gap: 24px; align-items: center; justify-content: space-between; }
+.cta p { color: var(--soft); margin: 0; max-width: 40rem; }
+footer { border-top: 1px solid var(--line); color: var(--muted); font-size: .92rem; }
+footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; padding-top: 22px; padding-bottom: 28px; }
+footer a { color: var(--muted); }
+
+/* ---------- Phones ---------- */
+@media (max-width: 900px) {
+  .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .acc-grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 760px) {
+  body { font-size: 16px; }
+  .wrap { padding: 0 16px; }
+  .nav-links { display: none; }
+  .nav-menu { display: block; position: relative; }
+  .nav-menu .nav-links { display: block; position: absolute; right: 0; top: 46px; background: var(--navy); border: 1px solid var(--line); border-radius: 8px; padding: 6px; min-width: 220px; z-index: 5; }
+  .head { padding: 28px 0 20px; }
+  .tools { gap: 10px; }
+  .tools .seg, .tools select.ctl, .tools .search { flex: 1 1 100%; }
+  .seg button { flex: 1; }
+  table.proj .wide { display: none; }
+  table.proj td, table.proj th button { padding-left: 8px; padding-right: 8px; }
+  tr.row { cursor: pointer; }
+  table.proj td.l { white-space: normal; min-width: 9.5rem; }
+  .b-st { padding: 1px 4px; }
+  tr.row.open .pline { display: block; color: var(--soft); font-size: .82rem; margin-top: 4px; white-space: normal; }
+  .tile-v { font-size: 2rem; }
+}
+@media (prefers-reduced-motion: no-preference) { .btn, .seg button, .pos button { transition: background-color .15s, border-color .15s, color .15s; } }
+/* ---------- [PHONE] roomier layout on phones ---------- */
+@media (max-width: 760px) {
+  .head { padding-left: 16px; padding-right: 16px; }              /* the title area had no side margin on phones */
+  .t7free { width: calc(100% - 32px); }
+  .head h1 { font-size: clamp(2.1rem, 9vw, 2.6rem); line-height: 1.05; }
+  .head-lede { font-size: .98rem; margin-bottom: 16px; }
+  /* position chips: one row you can swipe instead of two crowded rows */
+  .tools .pos { flex-wrap: nowrap; overflow-x: auto; max-width: 100%; flex: 1 1 100%; -webkit-overflow-scrolling: touch; scrollbar-width: none; padding-bottom: 2px; }
+  .tools .pos::-webkit-scrollbar { display: none; }
+  .tools .pos button { flex: 0 0 auto; min-height: 36px; padding: 6px 13px; }
+  /* card titles: the note goes under the title instead of squeezing beside it */
+  .card:not(.lu) > .card-bar { flex-direction: column; align-items: flex-start; gap: 2px; }
+}
+@media (max-width: 560px) {
+  /* tool buttons: compact, two short rows */
+  .tools #stats, .tools #reset { flex: 1 1 calc(50% - 5px); padding: 8px 6px; font-size: .9rem; }
+  .tool-more { display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .tool-more .btn { padding: 8px 4px; font-size: .84rem; line-height: 1.15; white-space: normal; min-height: 40px; }
+  /* player pool: each player is a small card - name and details on top, controls in one row under it */
+  table.pool, table.pool thead, table.pool tbody { display: block; }
+  table.pool thead { position: sticky; top: 0; z-index: 2; background: var(--navy); }
+  table.pool thead tr, table.pool tr[data-k] {
+    display: grid; grid-template-columns: 34px 34px minmax(0, 1fr) 3.4rem 3.4rem 3.9rem; column-gap: 6px; align-items: center; padding: 0 10px; }
+  table.pool thead th { position: static; border-bottom: 0; background: transparent; }
+  table.pool thead { border-bottom: 1px solid var(--line); }
+  table.pool thead th button { padding: 9px 0 !important; text-align: center; font-size: .78rem; }
+  table.pool thead th.l button { text-align: left; }
+  table.pool tr[data-k] { padding-top: 10px; padding-bottom: 10px; border-bottom: 1px solid var(--line); row-gap: 8px; }
+  table.pool tr[data-k] td { padding: 0 !important; border-bottom: 0; }
+  table.pool tr[data-k] td.l { grid-column: 1 / -1; grid-row: 1; white-space: normal; }
+  table.pool tr[data-k] td:nth-child(1) { grid-column: 1; grid-row: 2; }
+  table.pool tr[data-k] td:nth-child(2) { grid-column: 2; grid-row: 2; }
+  table.pool tr[data-k] td:nth-child(5) { grid-column: 4; grid-row: 2; }
+  table.pool tr[data-k] td:nth-child(7) { grid-column: 5; grid-row: 2; }
+  table.pool tr[data-k] td:nth-child(8) { grid-column: 6; grid-row: 2; }
+  table.pool .pn { font-size: .98rem; overflow-wrap: normal; }
+  table.pool .pm { font-size: .84rem; }
+  table.pool input.ctl { width: 100%; box-sizing: border-box; padding: 7px 3px; }
+  table.pool select.bsel { width: 100%; box-sizing: border-box; }
+  .tg { width: 34px; height: 36px; }
+  body.stats-on table.pool tr.srow { display: block; border-bottom: 1px solid var(--line); }
+  body.stats-on table.pool tr.srow td { display: block; padding: 0 10px 10px !important; }
+  body.stats-on table.pool tr[data-k] { border-bottom: 0; padding-bottom: 6px; }
+  /* [OWNERSHIP] Own % sits in the empty spot of the control row; its header takes the Player header's place */
+  body.has-own table.pool thead th.l { display: none; }
+  body.has-own table.pool thead th.ownc { grid-column: 3; grid-row: 1; }
+  body.has-own table.pool thead th.ownc button { text-align: left !important; }
+  body.has-own table.pool tr[data-k] td.ownc { grid-column: 3; grid-row: 2; text-align: left; font-size: .86rem; padding-left: 2px !important; }
+  /* projections pages: narrower name column so Value fits */
+  table.proj:not(.pool) td.l { min-width: 7.6rem; }
+  table.proj:not(.pool) td, table.proj:not(.pool) th button { padding-left: 6px; padding-right: 6px; }
+}
+@media (max-width: 380px) {           /* small phones (iPhone SE / mini) */
+  table.pool thead tr, table.pool tr[data-k] { grid-template-columns: 30px 30px minmax(0, 1fr) 3.1rem 3.1rem 3.6rem; column-gap: 5px; padding-left: 8px; padding-right: 8px; }
+  table.pool thead th.l { visibility: hidden; }                       /* no room for a "Player" label there */
+  table.pool thead th button { font-size: .72rem; }
+  .tg { width: 30px; }
+}
+
+
+/* [PANELS] panels stand apart from the page: lighter fill, firmer edge, tinted header bar, more room between them */
+:root { --navy: #1F2A3C; --line: #2C3A50; --edge: #34445C; --bar: #26344A; }
+.card, .panel, .accsum, .acct { border-color: var(--edge); }
+.card-bar, .chg > summary { background: var(--bar); }
+.chg { margin-bottom: 22px; }
+.card + .card, .card + .chg, .chg + .card { margin-top: 22px; }
+.panel + .panel { margin-top: 20px; }
+.today .card, .steps .panel, .sports .panel, .plans .panel, .tiles .card, .grid .card { margin-top: 0; }   /* side-by-side panels stay level */
+.sec { padding-bottom: 36px; }
+</style>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-3T435K36YH"></script>
+<script>window.dataLayer = window.dataLayer || []; function gtag(){dataLayer.push(arguments);} gtag("js", new Date()); gtag("config", "G-3T435K36YH");</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Dataset","name":"MLB DFS projection accuracy","description":"How accurate Three7 DFS MLB projections have been: every hitter and starting pitcher, projected vs actual DraftKings and FanDuel points.","url":"https://three7dfs.com/mlb/accuracy/","dateModified":"2026-12-28T09:01:13-0500","temporalCoverage":"2026-09-01/2026-09-02","isAccessibleForFree":true,"creator":{"@type":"Organization","name":"Three7 DFS","url":"https://three7dfs.com"},"keywords":["MLB DFS projections","DraftKings","FanDuel","daily fantasy baseball","MLB DFS"],"variableMeasured":["DraftKings fantasy points","FanDuel fantasy points","salary","value","batting order","plate appearances","hits","home runs","runs","RBI","stolen bases","strikeouts","innings pitched"]}</script>
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap">
+    <a class="nav-logo" href="/"><img src="/logo-small.png" alt="Three7 DFS home" width="54" height="54"></a>
+    <ul class="nav-links">
+      <li><a href="/#method">How it works</a></li>
+      <li><a href="/#pricing">Pricing</a></li>
+      <li><details class="dd"><summary>NFL</summary>
+        <ul><li><a href="/nfl/">NFL Projections</a></li><li><a href="/nfl/accuracy/">NFL Accuracy</a></li><li><a href="/nfl/rewind/">NFL Rewind</a></li><li><a href="/nfl/optimizer/">NFL Optimizer</a></li></ul></details></li>
+      <li><details class="dd"><summary>NBA</summary>
+        <ul><li><a href="/nba/">NBA Projections</a></li><li><a href="/nba/accuracy/">NBA Accuracy</a></li><li><a href="/nba/rewind/">NBA Rewind</a></li><li><a href="/nba/optimizer/">NBA Optimizer</a></li></ul></details></li>
+      <li><details class="dd"><summary class="on">MLB</summary>
+        <ul><li><a href="/mlb/">MLB Projections</a></li><li><a href="/mlb/accuracy/" aria-current="page">MLB Accuracy</a></li><li><a href="/mlb/rewind/">MLB Rewind</a></li><li><a href="https://mlb.three7dfs.com">MLB Optimizer</a></li></ul></details></li>
+    </ul>
+    <details class="nav-menu">
+      <summary>Menu</summary>
+      <ul class="nav-links">
+        <li><a href="/#method">How it works</a></li>
+        <li><a href="/#pricing">Pricing</a></li>
+        <li class="grp">NFL</li><li><a href="/nfl/">NFL Projections</a></li><li><a href="/nfl/accuracy/">NFL Accuracy</a></li><li><a href="/nfl/rewind/">NFL Rewind</a></li><li><a href="/nfl/optimizer/">NFL Optimizer</a></li>
+        <li class="grp">NBA</li><li><a href="/nba/">NBA Projections</a></li><li><a href="/nba/accuracy/">NBA Accuracy</a></li><li><a href="/nba/rewind/">NBA Rewind</a></li><li><a href="/nba/optimizer/">NBA Optimizer</a></li>
+        <li class="grp">MLB</li><li><a href="/mlb/">MLB Projections</a></li><li><a href="/mlb/accuracy/" aria-current="page">MLB Accuracy</a></li><li><a href="/mlb/rewind/">MLB Rewind</a></li><li><a href="https://mlb.three7dfs.com">MLB Optimizer</a></li>
+      </ul>
+    </details>
+  </div>
+</header>
+
+<main>
+<!-- [FREE WEEK] strip: shows only while the site's free week is on (dates in wrangler.jsonc), then hides itself -->
+<style>
+.t7free { display: none; box-sizing: border-box; max-width: 1200px; margin: 16px auto 4px; padding: 12px 14px 12px 16px; border-radius: 10px;
+          background: #7ee2b8; color: #121925; font-family: "Barlow", system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 1rem;
+          align-items: center; flex-wrap: wrap; gap: 10px 14px; }
+.t7free.on { display: flex; }
+.t7free-t { flex: 1 1 260px; line-height: 1.35; font-weight: 500; }
+.t7free-t b { font-weight: 800; }
+.t7free-a { display: flex; flex-wrap: wrap; gap: 8px; }
+.t7free a { background: #121925; color: #fff !important; text-decoration: none !important; font-weight: 700; padding: 8px 14px; border-radius: 7px; white-space: nowrap; }
+.t7free a:hover { background: #24314a; }
+</style>
+<div class="t7free" id="t7free" role="note">
+  <span class="t7free-t"><b id="t7free-note">Free this week</b> · every optimizer feature, up to 150 lineups, no sign-up<span id="t7free-until"></span></span>
+  <span class="t7free-a"><a href="/nfl/optimizer/" data-ff="nfl">NFL optimizer</a><a href="/nba/optimizer/" data-ff="nba">NBA optimizer</a></span>
+</div>
+<script>
+(function () {
+  var el = document.getElementById("t7free"); if (!el || !window.fetch) return;
+  fetch("/api/me", { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : {}; }).then(function (j) {
+    if (!j || !j.free) return;
+    document.getElementById("t7free-note").textContent = j.free.note || "Free this week";
+    try {
+      var d = new Date(Date.parse(j.free.until) - 1);
+      document.getElementById("t7free-until").textContent = ". Free through " +
+        d.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", timeZone: "America/New_York" }) + ".";
+    } catch (e) {}
+    el.classList.add("on");
+  }).catch(function () {});
+  el.addEventListener("click", function (e) {
+    var a = e.target.closest && e.target.closest("a[data-ff]");
+    if (a && typeof window.gtag === "function") window.gtag("event", "free_week_banner_click", { sport: a.getAttribute("data-ff"), from_page: location.pathname });
+  });
+})();
+</script>
+
+  <section class="head wrap" aria-labelledby="page-h">
+    <p class="eyebrow">MLB accuracy</p>
+    <h1 id="page-h">How accurate are our MLB projections?</h1>
+    <p class="head-lede">Every day we score our projections against what actually happened: every hitter and starting pitcher on a slate with a final box score over the last 2 days with games (Sep 1 to Sep 2). Switch between DraftKings and FanDuel scoring below.</p>
+    <div class="actions">
+      <a class="btn btn-solid" href="/mlb/">See today's projections</a>
+      <a class="btn btn-line" href="https://mlb.three7dfs.com">Build lineups</a>
+    </div>
+  </section>
+
+  <section class="acc wrap" id="accuracy" aria-labelledby="acc-h">
+    <h2 id="acc-h" class="sr">Accuracy</h2>
+    <div class="seg acc-seg" id="acc-site" role="group" aria-label="Accuracy for">
+      <button type="button" data-site="dk" aria-pressed="true">DraftKings</button>
+      <button type="button" data-site="fd" aria-pressed="false">FanDuel</button>
+    </div>
+<div class="acc-site" data-site="dk">
+<div class="tiles">
+<div class="tile"><p class="tile-k">Last day · Sep 2</p><p class="tile-v num">5.9</p><p class="tile-s">RMSE 7.7 · bias +0.8</p><p class="tile-s">295 players with a final score</p></div>
+<div class="tile"><p class="tile-k">Last 7 days</p><p class="tile-v num">5.8</p><p class="tile-s">RMSE 7.8 · bias +1.0</p><p class="tile-s">589 player-games, 2 days</p></div>
+<div class="tile"><p class="tile-k">All days</p><p class="tile-v num">5.8</p><p class="tile-s">RMSE 7.8 · bias +1.0</p><p class="tile-s">589 player-games, 2 days</p></div>
+<div class="tile"><p class="tile-k">Hitters</p><p class="tile-v num">5.6</p><p class="tile-s">RMSE 7.4 · bias +1.3</p><p class="tile-s">529 player-games</p></div>
+<div class="tile"><p class="tile-k">Starting pitchers</p><p class="tile-v num">8.0</p><p class="tile-s">RMSE 10.5 · bias -0.9</p><p class="tile-s">60 starts</p></div>
+<div class="tile"><p class="tile-k">vs DraftKings season average</p><p class="tile-v num">+3%</p><p class="tile-s">our miss 5.8 vs 6.0</p><p class="tile-s">same 586 player-games</p></div>
+</div>
+<div class="acc-grid">
+<figure class="card" style="margin:0"><div class="card-bar"><span class="card-title">Projected vs actual</span><span class="card-note acc-note">DraftKings points · last 7 days</span></div><div class="chart" id="chart-dk" role="img" aria-label="Scatter plot of projected against actual DraftKings points"></div></figure>
+<div class="stack"><div class="card"><div class="card-bar"><span class="card-title">By salary</span><span class="card-note">Average miss, DraftKings points</span></div><div class="scroll"><table class="mini"><thead><tr><th class="l">Group</th><th>Players</th><th>Avg miss</th><th>RMSE</th><th>Bias</th></tr></thead><tbody><tr><td class="l">Hitters under $3.5K</td><td>206</td><td>5.4</td><td>7.1</td><td>+1.8</td></tr><tr><td class="l">Hitters $3.5K–$4.9K</td><td>239</td><td>5.7</td><td>7.5</td><td>+1.0</td></tr><tr><td class="l">Hitters $5K+</td><td> 84</td><td>5.8</td><td>7.8</td><td>+0.6</td></tr><tr><td class="l">Pitchers</td><td> 60</td><td>8.0</td><td>10.5</td><td>-0.9</td></tr></tbody></table></div></div><div class="card"><div class="card-bar"><span class="card-title">Day by day</span><span class="card-note">Most recent first</span></div><div class="scroll"><table class="mini"><thead><tr><th class="l">Day</th><th>Players</th><th>Avg miss</th><th>RMSE</th><th>Bias</th><th>Pitchers</th></tr></thead><tbody><tr><td class="l">Wed Sep 02</td><td>295</td><td>5.9</td><td>7.7</td><td>+0.8</td><td>7.9</td></tr><tr><td class="l">Tue Sep 01</td><td>294</td><td>5.8</td><td>7.8</td><td>+1.3</td><td>8.1</td></tr></tbody></table></div></div></div>
+</div>
+</div>
+<div class="acc-site" data-site="fd" hidden>
+<div class="tiles">
+<div class="tile"><p class="tile-k">Last day · Sep 2</p><p class="tile-v num">7.6</p><p class="tile-s">RMSE 9.9 · bias +0.8</p><p class="tile-s">296 players with a final score</p></div>
+<div class="tile"><p class="tile-k">Last 7 days</p><p class="tile-v num">7.5</p><p class="tile-s">RMSE 10.0 · bias +1.2</p><p class="tile-s">590 player-games, 2 days</p></div>
+<div class="tile"><p class="tile-k">All days</p><p class="tile-v num">7.5</p><p class="tile-s">RMSE 10.0 · bias +1.2</p><p class="tile-s">590 player-games, 2 days</p></div>
+<div class="tile"><p class="tile-k">Hitters</p><p class="tile-v num">7.1</p><p class="tile-s">RMSE 9.5 · bias +1.5</p><p class="tile-s">530 player-games</p></div>
+<div class="tile"><p class="tile-k">Starting pitchers</p><p class="tile-v num">10.4</p><p class="tile-s">RMSE 13.8 · bias -1.1</p><p class="tile-s">60 starts</p></div>
+<div class="tile"><p class="tile-k">vs FanDuel season average</p><p class="tile-v num">+4%</p><p class="tile-s">our miss 7.4 vs 7.8</p><p class="tile-s">same 588 player-games</p></div>
+</div>
+<div class="acc-grid">
+<figure class="card" style="margin:0"><div class="card-bar"><span class="card-title">Projected vs actual</span><span class="card-note acc-note">FanDuel points · last 7 days</span></div><div class="chart" id="chart-fd" role="img" aria-label="Scatter plot of projected against actual FanDuel points"></div></figure>
+<div class="stack"><div class="card"><div class="card-bar"><span class="card-title">By salary</span><span class="card-note">Average miss, FanDuel points</span></div><div class="scroll"><table class="mini"><thead><tr><th class="l">Group</th><th>Players</th><th>Avg miss</th><th>RMSE</th><th>Bias</th></tr></thead><tbody><tr><td class="l">Hitters under $2.5K</td><td> 79</td><td>7.6</td><td>10.7</td><td>+3.1</td></tr><tr><td class="l">Hitters $2.5K–$3.4K</td><td>394</td><td>7.1</td><td>9.2</td><td>+1.5</td></tr><tr><td class="l">Hitters $3.5K+</td><td> 57</td><td>7.1</td><td>9.4</td><td>-0.7</td></tr><tr><td class="l">Pitchers</td><td> 60</td><td>10.4</td><td>13.8</td><td>-1.1</td></tr></tbody></table></div></div><div class="card"><div class="card-bar"><span class="card-title">Day by day</span><span class="card-note">Most recent first</span></div><div class="scroll"><table class="mini"><thead><tr><th class="l">Day</th><th>Players</th><th>Avg miss</th><th>RMSE</th><th>Bias</th><th>Pitchers</th></tr></thead><tbody><tr><td class="l">Wed Sep 02</td><td>296</td><td>7.6</td><td>9.9</td><td>+0.8</td><td>10.4</td></tr><tr><td class="l">Tue Sep 01</td><td>294</td><td>7.4</td><td>10.1</td><td>+1.6</td><td>10.4</td></tr></tbody></table></div></div></div>
+</div>
+</div>
+    <p class="fine">How we measure it: every hitter and starting pitcher on a DraftKings or FanDuel slate with a final box score, scored with that site's rules. "Average miss" (MAE) is how far our projection was from what he actually scored, on average. RMSE weights big misses more. Bias above 0 means actual scores ran above our projections. "Season average" is the points-per-game shown on that site's own player list that day, a common baseline. Baseball scoring swings a lot from game to game, so day-to-day misses are larger than in basketball; the long-run numbers are the ones to judge. Projections are estimates, not guarantees.</p>
+  </section>
+
+
+  <section class="cta wrap" aria-labelledby="cta-h">
+    <div class="cta-box">
+      <div>
+        <h2 id="cta-h">Disagree with a number?</h2>
+        <p>Change any projection, stack teams and positions, and build lineups for DraftKings and FanDuel in the MLB tool.</p>
+      </div>
+      <a class="btn btn-solid" href="https://mlb.three7dfs.com">Open the MLB tool</a>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p style="margin:0">© 2026 Three7 DFS · <a href="/terms.html">Terms</a> · <a href="/privacy.html">Privacy</a> · <a href="mailto:support@three7dfs.com">support@three7dfs.com</a></p>
+    <p style="margin:0">Not affiliated with DraftKings or FanDuel. 18+ only.</p>
+  </div>
+</footer>
+
+<script id="t7-acc" type="application/json">{"dk":{"per":["2026-09-02","2026-09-01"],"perLabel":["Wed Sep 2","Tue Sep 1"],"recent":[0,1],"recentLabel":"Last 7 days","allLabel":"All 2 days","oneLabel":"One day","games":["ATH vs TEX","ATL vs WSH","AZ vs PHI","BAL vs COL","BOS vs SEA","CHC vs MIL","CIN vs SD","CLE vs TOR","CWS vs HOU","DET vs MIN","KC vs MIA","LAA vs NYY","LAD vs STL","NYM vs TB","PIT vs SF"],"names":["Drake Baldwin","Ronald Acuna Jr.","Matt Olson","Michael Harris II","Mauricio Dubon","Ozzie Albies","Austin Riley","Brewer Hicklen","Ha-Seong Kim","CJ Abrams","Dylan Crews","Brady House","Daylen Lile","Abimelec Ortiz","Harry Ford","Jorbit Vivas","Jacob Young","Henry Bolte","Zack Gelof","Lawrence Butler","Jonah Heim","Tommy White","Jeff McNeil","Max Muncy","Alika Williams","Denzel Clarke","Justin Foscue","Corey Seager","Wyatt Langford","Brandon Nimmo","Ezequiel Duran","Jake Burger","Cody Freeman","Evan Carter","Elias Diaz","Francisco Lindor","Juan Soto","Bo Bichette","Carson Benge","Jared Young","Brett Baty","Francisco Alvarez","A.J. Ewing","Nick Morabito","Yandy Diaz","Ryan Vilade","Junior Caminero","Jonny DeLuca","Jorge Mateo","Chandler Simpson","Nick Fortes","Victor Mesa Jr.","Taylor Walls","Spencer Horwitz","Brandon Lowe","Bryan Reynolds","Nick Gonzales","Oneil Cruz","Esmerlyn Valdez","Jacob Gonzalez","Jared Triolo","Henry Davis","Turner Hill","Rafael Devers","Bryce Eldridge","Jonah Cox","Jung Hoo Lee","Osleivis Basabe","Drew Cavanaugh","Shay Whitcomb","Christian Koss","Kevin McGonigle","Gleyber Torres","Dillon Dingler","Riley Greene","Hao-Yu Lee","Spencer Torkelson","Max Clark","Javier Baez","Luke Keaschall","Brooks Lee","Kody Clemens","Ryan Jeffers","Josh Bell","Trevor Larnach","Royce Lewis","Kaelen Culpepper","Walker Jenkins","Shohei Ohtani","Freddie Freeman","Mookie Betts","Will Smith","Kyle Tucker","Tommy Edman","Enrique Hernandez","Alex Freeland","Jose Fermin","Ivan Herrera","Jordan Walker","Alec Burleson","Joshua Baez","Ramon Urias","Thomas Saggese","Nathan Church","Zach Neto","Mike Trout","Wade Meckler","Vaughn Grissom","Moises Ballesteros","Christian Moore","Josh Lowe","Oswald Peraza","Tyler Heineman","Ben Rice","Cody Bellinger","Luis Garcia Jr.","Spencer Jones","Jazz Chisholm Jr.","Trent Grisham","Ryan McMahon","Jose Caballero","Austin Wells","Carter Jensen","Bobby Witt Jr.","Jac Caglianone","Salvador Perez","Vinnie Pasquantino","Nick Loftin","Josh Rojas","Isaac Collins","Kyle Isbel","Kyle Stowers","Griffin Conine","Heriberto Hernandez","Jakob Marsee","Owen Caissie","Otto Lopez","Joe Mack","Graham Pauley","Javier Sanoja","Sam Antonacci","Munetaka Murakami","Miguel Vargas","Andrew Benintendi","Colson Montgomery","Randal Grichuk","Tristan Peters","Chase Meidroth","Drew Romo","Jeremy Pena","Yordan Alvarez","Isaac Paredes","Jose Altuve","LaMonte Wade Jr.","Christian Walker","Yainer Diaz","Taylor Trammell","Cam Smith","Jackson Holliday","Pete Alonso","Gunnar Henderson","Christian Encarnacion-Strand","Dylan Beavers","Samuel Basallo","Leody Taveras","Colton Cowser","Carlos Narvaez","Jake McCarthy","Mickey Moniak","Hunter Goodman","TJ Rumfield","Cole Carrigg","Connor Norby","Brett Sullivan","Adael Amador","Zac Veen","Steven Kwan","Chase DeLauter","Jose Ramirez","Jo Adell","Nathaniel Lowe","Angel Martinez","Travis Bazzana","Patrick Bailey","Brayan Rocchio","Brett Bateman","Alejandro Kirk","Vladimir Guerrero Jr.","George Springer","Nathan Lukes","Kazuma Okamoto","Andres Gimenez","Ernie Clement","Myles Straw","Hector Rodriguez","Elly De La Cruz","Sal Stewart","JJ Bleday","Matt McLain","Jose Trevino","Juan Brito","TJ Friedl","Edwin Arroyo","Fernando Tatis Jr.","Samad Taylor","Manny Machado","Ty France","Jackson Merrill","Xander Bogaerts","Austin Hays","Freddy Fermin","Jase Bowen","Pete Crow-Armstrong","Seiya Suzuki","Alex Bregman","Tyrone Taylor","Nico Hoerner","Michael Busch","Carson Kelly","Matt Shaw","Jackson Chourio","Brice Turang","William Contreras","Jake Bauers","Andrew Vaughn","Christian Yelich","Luis Lara","Joey Ortiz","Cooper Pratt","Roman Anthony","Mickey Gasper","Ceddanne Rafaela","Wilyer Abreu","Nick Sogard","Caleb Durbin","Jarren Duran","Trevor Story","Connor Wong","Randy Arozarena","Dominic Canzone","Julio Rodriguez","Cal Raleigh","Josh Naylor","Cole Young","J.P. Crawford","Brock Rodden","Geraldo Perdomo","Corbin Carroll","Gabriel Moreno","Ketel Marte","Nolan Arenado","Ildemaro Vargas","Tim Tawa","Jordan Lawlar","Ryan Waldschmidt","Kyle Schwarber","Trea Turner","Bryce Harper","Luis Arraez","Alec Bohm","Edmundo Sosa","Bryson Stott","J.T. Realmuto","Derek Hill","Gerrit Cole","Matthew Boyd","Eduardo Rodriguez","Sean Manaea","Eric Lauer","Freddy Peralta","Logan Webb","Jake Irvin","Tyler Phillips","Nick Lodolo","Jesus Luzardo","Gavin Williams","MacKenzie Gore","Brady Basso","Ronel Blanco","Troy Melton","Randy Dobnak","Grayson Rodriguez","Kyle Bradish","Sean Burke","Randy Vasquez","Gabriel Hughes","Robert Gasser","Bryan Woo","Spencer Miles","Paul Skenes","Jedixson Paez","Michael McGreevy","AJ Smith-Shawver","Andrew Morris","Sean Murphy","Mike Yastrzemski","James Wood","Andres Chaparro","Keibert Ruiz","Nasim Nunez","Michael Stefanic","Brian Serven","Danny Jansen","Marcus Semien","Luis Torrens","Jonathan Aranda","Liam Hicks","Cedric Mullins","Richie Palacios","Rafael Flores Jr.","Jake Mangum","Drew Gilbert","Colt Keith","Eduardo Valencia","Brett Callahan","John Peck","Zach McKinstry","Miguel Rojas","Teoscar Hernandez","Hunter Feduccia","Bryan Torres","Leo Bernal","Nolan Gorman","Travis d'Arnaud","Paul Goldschmidt","Heliot Ramos","Amed Rosario","Ali Sanchez","Michael Massey","John Rave","Agustin Ramirez","Esteury Ruiz","Braden Montgomery","Daulton Varsho","Christian Vazquez","Luis Robert Jr.","Coby Mayo","Blaze Alexander","Jordan Beck","Ryan Ritter","Ezequiel Tovar","Angel Genao","Tyler Stephenson","Dane Myers","Luis Campusano","Jake Cronenworth","Ian Happ","Miguel Amaya","Gary Sanchez","Taylor Ward","Weston Wilson","Jhonny Pereda","Lars Nootbaar","James McCann","Brandon Marsh","Justin Crawford","Bryan De La Cruz","Tomoyuki Sugano","Drew Anderson","Griffin Jax","Dylan Cease","Grant Holmes","David Peterson","Davis Martin","Casey Mize","Patrick Sandoval","Justin Hagenman","Taylor Clarke","Dean Kremer","Trevor Rogers","Hayden Wesneski","Reid Detmers","Cody Bradford","Joey Cantillo","Jacob Lopez","Brandon Williamson","Bryce Miller","Eury Perez","Andrew Painter","Cam Schlittler","Landen Roupp","Jacob Misiorowski","Brad Lord","Bubba Chandler","Noah Cameron","Brycen Mautz","Yoshinobu Yamamoto"],"p":[[8.4,7,0,1,1],[8.6,2,1,1,1],[8.9,7,2,1,1],[7.6,16,3,1,1],[6.4,0,4,1,1],[6,14,5,1,1],[6.5,0,6,1,1],[5.6,7,7,1,1],[5.2,9,8,1,1],[9.1,19,9,1,1],[7.5,4,10,1,1],[7.2,13,11,1,1],[8.5,11,12,1,1],[6.6,0,13,1,1],[5.6,15,14,1,1],[5.2,9,15,1,1],[5.5,10,16,1,1],[7,5,17,1,0],[6.3,11,18,1,0],[6.2,7,19,1,0],[6.3,6,20,1,0],[5.7,0,21,1,0],[5.5,21,22,1,0],[5.4,2,23,1,0],[4.6,3,24,1,0],[4.8,0,25,1,0],[6.5,0,26,1,0],[6.3,20,27,1,0],[7.1,12,28,1,0],[6.2,24,29,1,0],[5.6,6,30,1,0],[5.9,0,31,1,0],[5.1,3,32,1,0],[4,5,33,1,0],[4.4,9,34,1,0],[7.9,18,35,1,13],[8.5,0,36,1,13],[6.4,3,37,1,13],[6.7,3,38,1,13],[6.2,4,39,1,13],[6.1,0,40,1,13],[5.6,0,41,1,13],[5.7,2,42,1,13],[4.6,2,43,1,13],[7.9,23,44,1,13],[7.1,15,45,1,13],[7.6,8,46,1,13],[5.8,0,47,1,13],[5.8,0,48,1,13],[6.3,5,49,1,13],[4.9,12,50,1,13],[5,13,51,1,13],[4.7,7,52,1,13],[6.9,12,53,1,14],[7.4,27,54,1,14],[7.2,11,55,1,14],[6.2,15,56,1,14],[7.4,22,57,1,14],[5.6,5,58,1,14],[5.2,16,59,1,14],[5,9,60,1,14],[4.8,16,61,1,14],[6.7,20,62,1,14],[8,22,63,1,14],[6.7,9,64,1,14],[5.5,14,65,1,14],[6.4,6,66,1,14],[5.2,13,67,1,14],[4.8,19,68,1,14],[4.4,3,69,1,14],[4.2,12,70,1,14],[7.3,5,71,1,9],[5.9,5,72,1,9],[6,5,73,1,9],[6.9,2,74,1,9],[5.4,7,75,1,9],[5.4,7,76,1,9],[5,5,77,1,9],[4.7,0,78,1,9],[7.4,14,79,1,9],[7.1,2,80,1,9],[8,18,81,1,9],[6.8,26,82,1,9],[6.7,11,83,1,9],[6.1,11,84,1,9],[6.3,30,85,1,9],[5.3,16,86,1,9],[5.1,6,87,1,9],[8.8,11,88,1,12],[6.9,4,89,1,12],[6.6,24,90,1,12],[6.8,11,91,1,12],[6.3,4,92,1,12],[5.8,13,93,1,12],[4.7,1.6,94,1,12],[4.7,4,95,1,12],[6.7,12,96,1,12],[7.4,14,97,1,12],[8.5,26,98,1,12],[6.8,0,99,1,12],[6.5,18,100,1,12],[6.2,16,101,1,12],[5.8,34,102,1,12],[4.8,7,103,1,12],[7.9,15,104,1,11],[7.6,0,105,1,11],[5.9,13,106,1,11],[6,0,107,1,11],[5.5,5,108,1,11],[5.1,12,109,1,11],[5.5,7,110,1,11],[4.4,3,111,1,11],[3.9,3,112,1,11],[8.3,5,113,1,11],[6.9,13,114,1,11],[7.5,8,115,1,11],[7.3,32,116,1,11],[7.1,22,117,1,11],[6.6,5,118,1,11],[5.7,7,119,1,11],[5,0,120,1,11],[5,8,121,1,11],[8.3,10,122,1,10],[9,10,123,1,10],[7.9,2,124,1,10],[7,0,125,1,10],[7.4,2,126,1,10],[5.6,14,127,1,10],[5.6,8,128,1,10],[5.4,4,129,1,10],[5.1,0,130,1,10],[9.2,14,131,1,10],[7.6,2,132,1,10],[7.6,2,133,1,10],[7.1,2,134,1,10],[7.1,5,135,1,10],[7.4,5,136,1,10],[5.8,5,137,1,10],[5.4,30,138,1,10],[5.5,8,139,1,10],[7.4,6,140,1,8],[8.2,4,141,1,8],[7.5,10,142,1,8],[6.5,7,143,1,8],[6.5,16,144,1,8],[5.9,9,145,1,8],[5.6,2,146,1,8],[5,8,147,1,8],[4.5,4,148,1,8],[7.2,2,149,1,8],[8.8,4,150,1,8],[6.2,14,151,1,8],[6,2,152,1,8],[5.8,0,153,1,8],[5.5,0,154,1,8],[5.7,0,155,1,8],[5.2,15,156,1,8],[5,0,157,1,8],[8.1,20,158,1,3],[9.3,5,159,1,3],[8.4,0,160,1,3],[7.5,3,161,1,3],[7.2,5,162,1,3],[6.8,4,163,1,3],[6.3,0,164,1,3],[6.2,0,165,1,3],[5.2,7,166,1,3],[8,10,167,1,3],[7.4,5,168,1,3],[7.2,0,169,1,3],[6.1,18,170,1,3],[6.4,0,171,1,3],[5.9,0,172,1,3],[5.8,10,173,1,3],[5,17,174,1,3],[4.7,12,175,1,3],[6.9,3,176,1,7],[7.3,0,177,1,7],[7.2,3,178,1,7],[5.5,8,179,1,7],[5.4,2,180,1,7],[5.2,25,181,1,7],[5.3,2,182,1,7],[4.6,16,183,1,7],[4.6,0,184,1,7],[6.2,0,185,1,7],[6.3,3,186,1,7],[6.7,3,187,1,7],[6.4,0,188,1,7],[5.5,0,189,1,7],[5.2,5,190,1,7],[5,2,191,1,7],[4.6,2,192,1,7],[4.6,0,193,1,7],[7.5,12,194,1,6],[9.2,7,195,1,6],[8,8,196,1,6],[7.9,5,197,1,6],[7.5,2,198,1,6],[6,5,199,1,6],[5.8,2,200,1,6],[5.4,2,201,1,6],[5.1,9,202,1,6],[8.9,28,203,1,6],[6.8,20,204,1,6],[8.2,4,205,1,6],[7.2,0,206,1,6],[7.1,8,207,1,6],[6.8,9,208,1,6],[6.2,0,209,1,6],[5.1,0,210,1,6],[5.3,8,211,1,6],[8.3,0,212,1,5],[7.8,6,213,1,5],[7.2,5,214,1,5],[6.5,11,215,1,5],[6.5,5,216,1,5],[6.3,5,217,1,5],[6,2,218,1,5],[5.3,7,219,1,5],[8.1,13,220,1,5],[6.6,10,221,1,5],[6.9,16,222,1,5],[7.2,6,223,1,5],[7,7,224,1,5],[5.9,20,225,1,5],[6,5,226,1,5],[5.3,19,227,1,5],[5.3,5,228,1,5],[8.2,8,229,1,4],[7.1,18,230,1,4],[6.6,0,231,1,4],[7.8,10,232,1,4],[5.6,3,233,1,4],[5.8,0,234,1,4],[6.1,3,235,1,4],[5.2,8,236,1,4],[4.5,4,237,1,4],[7,18,238,1,4],[6.5,14,239,1,4],[6.9,7,240,1,4],[7.1,7,241,1,4],[6.8,12,242,1,4],[5.9,10,243,1,4],[5,12,244,1,4],[4.7,14,245,1,4],[6.7,0,246,1,2],[7,0,247,1,2],[6.6,0,248,1,2],[6.9,5,249,1,2],[5.5,0,250,1,2],[5.3,3,251,1,2],[5,3,252,1,2],[4.6,17,253,1,2],[4.3,5,254,1,2],[7.9,6,255,1,2],[7.5,9,256,1,2],[6.9,18,257,1,2],[6.4,8,258,1,2],[6.9,14,259,1,2],[6,3,260,1,2],[6.1,11,261,1,2],[6,5,262,1,2],[4.8,3,263,1,2],[17.2,14.6,264,1,11],[12.9,7.2,265,1,5],[12.9,4.7,266,1,2],[13.4,-0.4,267,1,13],[9.4,-9.2,268,1,12],[13.5,27.1,269,1,13],[13.5,-19.3,270,1,14],[9.8,11.4,271,1,1],[10,21.4,272,1,10],[10.9,14.7,273,1,6],[17.5,24.2,274,1,2],[14.7,43.3,275,1,7],[18.2,16.6,276,1,0],[5.4,2.9,277,1,0],[12,11.4,278,1,8],[11.8,5.2,279,1,9],[9.6,8.1,280,1,10],[10.9,14.1,281,1,11],[14.4,10.5,282,1,3],[15.5,25.8,283,1,8],[6.9,8.9,284,1,6],[9.5,12.9,285,1,3],[11.4,10.8,286,1,5],[13.8,25.9,287,1,4],[4.2,1.6,288,1,7],[16.9,1.9,289,1,14],[6.6,-8.9,290,1,4],[11.4,11.1,291,1,12],[10.5,3.6,292,1,1],[4.1,-0.9,293,1,9],[7.7,4,0,0,1],[7.9,31,1,0,1],[8.1,0,2,0,1],[6.3,7,5,0,1],[6.8,4,3,0,1],[5.2,27,294,0,1],[5.7,10,295,0,1],[5.7,10,6,0,1],[4.9,9,8,0,1],[9.4,3,296,0,1],[7.2,0,13,0,1],[7,2,10,0,1],[7.9,0,9,0,1],[6.4,2,297,0,1],[7.4,0,12,0,1],[5.7,0,298,0,1],[5.3,0,299,0,1],[7.4,44,17,0,0],[6.8,19,18,0,0],[6.5,5,19,0,0],[6.5,14,20,0,0],[5.9,15,22,0,0],[5.5,3,300,0,0],[5.1,25,24,0,0],[5.1,9,301,0,0],[5,7,25,0,0],[6.8,20,30,0,0],[7,0,27,0,0],[7.4,2,28,0,0],[6.5,5,29,0,0],[6.7,0,31,0,0],[5.9,14,26,0,0],[5.1,3,34,0,0],[5,3,32,0,0],[4.7,3,302,0,0],[6.9,3,35,0,13],[7.5,17,36,0,13],[5.8,19,37,0,13],[6.1,12,38,0,13],[5.5,7,39,0,13],[5,15,303,0,13],[5.3,5,42,0,13],[4.8,11,40,0,13],[4.6,2,304,0,13],[7.6,5,44,0,13],[7.7,5,305,0,13],[7.8,0,46,0,13],[6.5,0,306,0,13],[7.1,8,49,0,13],[6.9,0,51,0,13],[6,7,307,0,13],[5.4,16,308,0,13],[5.1,9,52,0,13],[7.2,7,53,0,14],[7.7,7,54,0,14],[7.6,12,55,0,14],[6.4,7,56,0,14],[7.7,12,57,0,14],[5.8,4,58,0,14],[5.5,4,309,0,14],[5.7,3,310,0,14],[5,0,60,0,14],[7.5,4,311,0,14],[8.8,23,63,0,14],[7.4,11,64,0,14],[6.8,7,62,0,14],[6.9,0,66,0,14],[5.4,3,68,0,14],[4.9,5,69,0,14],[4.6,7,70,0,14],[8,4,71,0,9],[6.9,11,75,0,9],[7.1,3,312,0,9],[8.1,7,74,0,9],[6.3,10,313,0,9],[6.1,0,314,0,9],[5.7,27,77,0,9],[5.4,18,315,0,9],[5.2,0,316,0,9],[7.4,9,79,0,9],[7,11,80,0,9],[7.9,8,81,0,9],[6.7,9,82,0,9],[6.6,6,83,0,9],[5.9,7,84,0,9],[6.3,7,85,0,9],[5.3,2,86,0,9],[5,2,87,0,9],[7.9,11,88,0,12],[6.8,11,93,0,12],[7.1,21,90,0,12],[6.3,27,89,0,12],[5.8,5,317,0,12],[6.2,10,92,0,12],[5.9,16,318,0,12],[5.5,2,23,0,12],[4.6,3,319,0,12],[6,0,320,0,12],[6.3,2,97,0,12],[7.4,2,99,0,12],[6.5,7,98,0,12],[5.5,16,321,0,12],[5.5,0,322,0,12],[4.8,7,96,0,12],[4.8,10,103,0,12],[4.5,23,102,0,12],[7.5,0,104,0,11],[7,3,105,0,11],[5.8,2,106,0,11],[5.7,17,107,0,11],[5.2,16,108,0,11],[4.8,0,109,0,11],[4.2,0,111,0,11],[4.5,0,323,0,11],[7.1,6,324,0,11],[6.4,15,114,0,11],[7.3,0,325,0,11],[6.2,8,113,0,11],[5.9,9,326,0,11],[5.9,0,116,0,11],[4.7,5,120,0,11],[5,4,117,0,11],[4.2,0,327,0,11],[8.2,30,122,0,10],[8.8,12,123,0,10],[7.8,9,124,0,10],[6.9,18,125,0,10],[7.3,0,126,0,10],[5.5,14,127,0,10],[6.1,15,328,0,10],[5.4,5,329,0,10],[4.9,0,130,0,10],[8.5,18,133,0,10],[8.5,12,136,0,10],[7,19,131,0,10],[7.7,0,330,0,10],[6.4,22,139,0,10],[6.2,18,134,0,10],[6.4,0,331,0,10],[5,3,137,0,10],[7.5,2,140,0,8],[8.5,3,141,0,8],[7.6,0,142,0,8],[6.7,0,143,0,8],[6.2,2,332,0,8],[6.4,2,144,0,8],[5.3,0,147,0,8],[5.4,16,146,0,8],[4.6,2,148,0,8],[7.4,3,149,0,8],[8.9,8,150,0,8],[6.4,7,151,0,8],[6.2,4,152,0,8],[6.3,10,333,0,8],[6,0,156,0,8],[5.5,5,157,0,8],[5.1,0,153,0,8],[4.5,0,334,0,8],[8.7,8,158,0,3],[10.2,9,159,0,3],[8.9,2,160,0,3],[7.7,11,335,0,3],[7.8,7,163,0,3],[7.4,3,336,0,3],[7.1,3,162,0,3],[6.9,13,337,0,3],[6.5,0,165,0,3],[7.8,17,167,0,3],[7.1,2,172,0,3],[7.4,7,169,0,3],[6.1,10,170,0,3],[6.6,15,171,0,3],[6.2,0,338,0,3],[5.1,14,174,0,3],[4.9,0,339,0,3],[5.2,0,340,0,3],[6.6,0,176,0,7],[7.2,11,177,0,7],[6.9,0,178,0,7],[5.5,0,179,0,7],[5.3,0,180,0,7],[5.1,2,181,0,7],[5.2,0,182,0,7],[4.6,6,183,0,7],[4.7,0,341,0,7],[6.4,11,185,0,7],[6.9,9,188,0,7],[7.1,30,187,0,7],[6.2,0,186,0,7],[6.9,0,190,0,7],[4.9,8,189,0,7],[5.3,10,192,0,7],[4.8,8,191,0,7],[4.8,16,193,0,7],[7.4,14,194,0,6],[9.1,8,195,0,6],[7.9,0,196,0,6],[7.9,26,197,0,6],[7.2,4,342,0,6],[5.9,11,343,0,6],[5.7,25,200,0,6],[6.5,2,198,0,6],[5.1,0,202,0,6],[9.7,10,203,0,6],[7.7,2,204,0,6],[8.5,0,207,0,6],[8,21,206,0,6],[7.9,8,208,0,6],[6.8,7,209,0,6],[6.1,0,344,0,6],[5.6,2,345,0,6],[8.3,11,212,0,5],[6.9,4,213,0,5],[6.5,23,214,0,5],[6,0,217,0,5],[6,0,216,0,5],[5.1,3,346,0,5],[4.7,10,219,0,5],[4.6,7,215,0,5],[4.5,2,347,0,5],[7.8,27,220,0,5],[6.6,4,221,0,5],[7.3,10,224,0,5],[6.6,10,222,0,5],[6.7,2,223,0,5],[6.2,11,226,0,5],[6.1,4,348,0,5],[5.2,9,227,0,5],[5.3,12,228,0,5],[8.7,20,229,0,4],[7.6,10,230,0,4],[7,3,231,0,4],[8.2,15,232,0,4],[5.8,0,233,0,4],[6,5,234,0,4],[6.3,0,235,0,4],[5.6,7,236,0,4],[4.7,0,237,0,4],[7.6,5,238,0,4],[6.4,13,239,0,4],[7.5,10,240,0,4],[6.9,10,242,0,4],[6.7,0,349,0,4],[5.7,4,243,0,4],[5.4,12,350,0,4],[5,15,244,0,4],[4.9,14,351,0,4],[7.5,3,352,0,2],[8.7,5,247,0,2],[7,0,248,0,2],[7,3,246,0,2],[5.9,0,250,0,2],[6.3,0,252,0,2],[5.1,14,353,0,2],[5.2,0,251,0,2],[4.5,0,253,0,2],[7.4,0,255,0,2],[6.6,0,256,0,2],[7.1,7,257,0,2],[6.7,0,258,0,2],[7,0,261,0,2],[5.7,0,354,0,2],[6.2,0,355,0,2],[4.9,0,262,0,2],[4.4,8,356,0,2],[7.4,11.3,357,0,3],[10.8,16.6,358,0,9],[14.3,-3.4,359,0,13],[18,23.1,360,0,7],[10,8.8,361,0,1],[12.8,-2.4,362,0,5],[9.7,15.2,363,0,8],[9.5,5.4,364,0,6],[13.8,2.2,365,0,4],[8,7,366,0,13],[3.4,5.2,367,0,2],[9.6,6.2,368,0,9],[15.5,29.4,369,0,3],[10.9,23.3,370,0,8],[15.7,26.1,371,0,11],[13.5,0.2,372,0,0],[11.1,9.4,373,0,7],[15.2,22.7,374,0,0],[8.9,14.6,375,0,6],[12.3,9.7,376,0,4],[11,-2.7,377,0,10],[12.3,26.6,378,0,2],[18.1,32.8,379,0,11],[11,14.9,380,0,14],[16.5,3.6,381,0,5],[8.8,17.7,382,0,1],[10,8.4,383,0,14],[13.7,13.1,384,0,10],[11.2,-8,385,0,12],[17,19.6,386,0,12]]},"fd":{"per":["2026-09-02","2026-09-01"],"perLabel":["Wed Sep 2","Tue Sep 1"],"recent":[0,1],"recentLabel":"Last 7 days","allLabel":"All 2 days","oneLabel":"One day","games":["ATH vs TEX","ATL vs WSH","AZ vs PHI","BAL vs COL","BOS vs SEA","CHC vs MIL","CIN vs SD","CLE vs TOR","CWS vs HOU","DET vs MIN","KC vs MIA","LAA vs NYY","LAD vs STL","NYM vs TB","PIT vs SF"],"names":["Drake Baldwin","Ronald Acuna Jr.","Matt Olson","Michael Harris II","Mauricio Dubon","Ozzie Albies","Austin Riley","Brewer Hicklen","Ha-Seong Kim","CJ Abrams","Dylan Crews","Brady House","Daylen Lile","Abimelec Ortiz","Harry Ford","Jorbit Vivas","Jacob Young","Henry Bolte","Zack Gelof","Lawrence Butler","Jonah Heim","Tommy White","Jeff McNeil","Max Muncy","Alika Williams","Denzel Clarke","Justin Foscue","Corey Seager","Wyatt Langford","Brandon Nimmo","Ezequiel Duran","Jake Burger","Cody Freeman","Evan Carter","Elias Diaz","Francisco Lindor","Juan Soto","Bo Bichette","Carson Benge","Jared Young","Brett Baty","Francisco Alvarez","A.J. Ewing","Nick Morabito","Yandy Diaz","Ryan Vilade","Junior Caminero","Jonny DeLuca","Jorge Mateo","Chandler Simpson","Nick Fortes","Victor Mesa Jr.","Taylor Walls","Spencer Horwitz","Brandon Lowe","Bryan Reynolds","Nick Gonzales","Oneil Cruz","Esmerlyn Valdez","Jacob Gonzalez","Jared Triolo","Henry Davis","Turner Hill","Rafael Devers","Bryce Eldridge","Jonah Cox","Jung Hoo Lee","Osleivis Basabe","Drew Cavanaugh","Shay Whitcomb","Christian Koss","Kevin McGonigle","Gleyber Torres","Dillon Dingler","Riley Greene","Hao-Yu Lee","Spencer Torkelson","Max Clark","Javier Baez","Luke Keaschall","Brooks Lee","Kody Clemens","Ryan Jeffers","Josh Bell","Trevor Larnach","Royce Lewis","Kaelen Culpepper","Walker Jenkins","Shohei Ohtani","Freddie Freeman","Mookie Betts","Will Smith","Kyle Tucker","Tommy Edman","Enrique Hernandez","Alex Freeland","Jose Fermin","Ivan Herrera","Jordan Walker","Alec Burleson","Joshua Baez","Ramon Urias","Thomas Saggese","Nathan Church","Zach Neto","Mike Trout","Wade Meckler","Vaughn Grissom","Moises Ballesteros","Christian Moore","Josh Lowe","Oswald Peraza","Tyler Heineman","Ben Rice","Cody Bellinger","Luis Garcia Jr.","Spencer Jones","Jazz Chisholm Jr.","Trent Grisham","Ryan McMahon","Jose Caballero","Austin Wells","Carter Jensen","Bobby Witt Jr.","Jac Caglianone","Salvador Perez","Vinnie Pasquantino","Nick Loftin","Josh Rojas","Isaac Collins","Kyle Isbel","Kyle Stowers","Griffin Conine","Heriberto Hernandez","Jakob Marsee","Owen Caissie","Otto Lopez","Joe Mack","Graham Pauley","Javier Sanoja","Sam Antonacci","Munetaka Murakami","Miguel Vargas","Andrew Benintendi","Colson Montgomery","Randal Grichuk","Tristan Peters","Chase Meidroth","Drew Romo","Jeremy Pena","Yordan Alvarez","Isaac Paredes","Jose Altuve","LaMonte Wade Jr.","Christian Walker","Yainer Diaz","Taylor Trammell","Cam Smith","Jackson Holliday","Pete Alonso","Gunnar Henderson","Christian Encarnacion-Strand","Dylan Beavers","Samuel Basallo","Leody Taveras","Colton Cowser","Carlos Narvaez","Jake McCarthy","Mickey Moniak","Hunter Goodman","TJ Rumfield","Cole Carrigg","Connor Norby","Brett Sullivan","Adael Amador","Zac Veen","Steven Kwan","Chase DeLauter","Jose Ramirez","Jo Adell","Nathaniel Lowe","Angel Martinez","Travis Bazzana","Patrick Bailey","Brayan Rocchio","Brett Bateman","Alejandro Kirk","Vladimir Guerrero Jr.","George Springer","Nathan Lukes","Kazuma Okamoto","Andres Gimenez","Ernie Clement","Myles Straw","Hector Rodriguez","Elly De La Cruz","Sal Stewart","JJ Bleday","Matt McLain","Jose Trevino","Juan Brito","TJ Friedl","Edwin Arroyo","Fernando Tatis Jr.","Samad Taylor","Manny Machado","Ty France","Jackson Merrill","Xander Bogaerts","Austin Hays","Freddy Fermin","Jase Bowen","Pete Crow-Armstrong","Seiya Suzuki","Alex Bregman","Tyrone Taylor","Nico Hoerner","Michael Busch","Carson Kelly","Matt Shaw","Jackson Chourio","Brice Turang","William Contreras","Jake Bauers","Andrew Vaughn","Christian Yelich","Luis Lara","Joey Ortiz","Cooper Pratt","Roman Anthony","Mickey Gasper","Ceddanne Rafaela","Wilyer Abreu","Nick Sogard","Caleb Durbin","Jarren Duran","Trevor Story","Connor Wong","Randy Arozarena","Dominic Canzone","Julio Rodriguez","Cal Raleigh","Josh Naylor","Cole Young","J.P. Crawford","Brock Rodden","Geraldo Perdomo","Corbin Carroll","Gabriel Moreno","Ketel Marte","Nolan Arenado","Ildemaro Vargas","Tim Tawa","Jordan Lawlar","Ryan Waldschmidt","Kyle Schwarber","Trea Turner","Bryce Harper","Luis Arraez","Alec Bohm","Edmundo Sosa","Bryson Stott","J.T. Realmuto","Derek Hill","Gerrit Cole","Matthew Boyd","Eduardo Rodriguez","Sean Manaea","Eric Lauer","Freddy Peralta","Logan Webb","Jake Irvin","Tyler Phillips","Nick Lodolo","Jesus Luzardo","Gavin Williams","MacKenzie Gore","Brady Basso","Ronel Blanco","Troy Melton","Randy Dobnak","Grayson Rodriguez","Kyle Bradish","Sean Burke","Randy Vasquez","Gabriel Hughes","Robert Gasser","Bryan Woo","Spencer Miles","Paul Skenes","Jedixson Paez","Michael McGreevy","AJ Smith-Shawver","Andrew Morris","Sean Murphy","Mike Yastrzemski","James Wood","Andres Chaparro","Yohandy Morales","Keibert Ruiz","Nasim Nunez","Michael Stefanic","Brian Serven","Danny Jansen","Marcus Semien","Luis Torrens","Jonathan Aranda","Liam Hicks","Cedric Mullins","Richie Palacios","Rafael Flores Jr.","Jake Mangum","Drew Gilbert","Colt Keith","Eduardo Valencia","Brett Callahan","John Peck","Zach McKinstry","Miguel Rojas","Teoscar Hernandez","Hunter Feduccia","Bryan Torres","Leo Bernal","Nolan Gorman","Travis d'Arnaud","Paul Goldschmidt","Heliot Ramos","Amed Rosario","Ali Sanchez","Michael Massey","John Rave","Agustin Ramirez","Esteury Ruiz","Braden Montgomery","Daulton Varsho","Christian Vazquez","Luis Robert Jr.","Coby Mayo","Blaze Alexander","Jordan Beck","Ryan Ritter","Ezequiel Tovar","Angel Genao","Tyler Stephenson","Dane Myers","Luis Campusano","Jake Cronenworth","Ian Happ","Miguel Amaya","Gary Sanchez","Taylor Ward","Weston Wilson","Jhonny Pereda","Lars Nootbaar","James McCann","Brandon Marsh","Justin Crawford","Bryan De La Cruz","Tomoyuki Sugano","Drew Anderson","Griffin Jax","Dylan Cease","Grant Holmes","David Peterson","Davis Martin","Casey Mize","Patrick Sandoval","Justin Hagenman","Taylor Clarke","Dean Kremer","Trevor Rogers","Hayden Wesneski","Reid Detmers","Cody Bradford","Joey Cantillo","Jacob Lopez","Brandon Williamson","Bryce Miller","Eury Perez","Andrew Painter","Cam Schlittler","Landen Roupp","Jacob Misiorowski","Brad Lord","Bubba Chandler","Noah Cameron","Brycen Mautz","Yoshinobu Yamamoto"],"p":[[10.9,9,0,1,1],[11.2,3,1,1,1],[11.8,9,2,1,1],[9.7,21,3,1,1],[8.1,0,4,1,1],[7.7,18,5,1,1],[8.4,0,6,1,1],[7.2,9,7,1,1],[6.6,9,8,1,1],[11.9,24,9,1,1],[9.8,6,10,1,1],[9.3,18,11,1,1],[11,15,12,1,1],[8.5,0,13,1,1],[7.2,18,14,1,1],[6.6,12,15,1,1],[6.9,12,16,1,1],[9,6,17,1,0],[8.2,15,18,1,0],[7.9,9,19,1,0],[8.2,6,20,1,0],[7.2,0,21,1,0],[6.9,27,22,1,0],[7,3,23,1,0],[5.8,3,24,1,0],[6.1,0,25,1,0],[8.6,0,26,1,0],[8.3,27,27,1,0],[9.3,15,28,1,0],[8,30,29,1,0],[7.3,9,30,1,0],[7.7,0,31,1,0],[6.4,3,32,1,0],[5.1,6,33,1,0],[5.6,12,34,1,0],[10.3,24,35,1,13],[11.2,0,36,1,13],[8.1,3,37,1,13],[8.6,3,38,1,13],[8,6,39,1,13],[7.8,0,40,1,13],[7.3,0,41,1,13],[7.1,3,42,1,13],[5.9,3,43,1,13],[10.1,30,44,1,13],[9.3,18,45,1,13],[9.9,9,46,1,13],[7.5,0,47,1,13],[7.4,0,48,1,13],[7.7,6,49,1,13],[6.2,15,50,1,13],[6.3,15,51,1,13],[5.9,9,52,1,13],[8.8,15,53,1,14],[9.5,33,54,1,14],[9.2,15,55,1,14],[7.8,18,56,1,14],[9.6,27,57,1,14],[7.2,6,58,1,14],[6.6,21,59,1,14],[6.2,12,60,1,14],[6.1,21,61,1,14],[8.7,24,62,1,14],[10.5,30,63,1,14],[8.8,12,64,1,14],[7.1,18,65,1,14],[8,9,66,1,14],[6.7,18,67,1,14],[6.1,24,68,1,14],[5.6,3,69,1,14],[5.2,15,70,1,14],[9.5,6,71,1,9],[7.6,6,72,1,9],[7.8,6,73,1,9],[9.1,3,74,1,9],[7,9,75,1,9],[7.1,9,76,1,9],[6.4,6,77,1,9],[5.9,0,78,1,9],[9.5,18,79,1,9],[9,3,80,1,9],[10.5,24,81,1,9],[8.8,33,82,1,9],[8.7,15,83,1,9],[7.8,15,84,1,9],[8.2,39,85,1,9],[6.8,21,86,1,9],[6.5,9,87,1,9],[11.5,15,88,1,12],[8.9,6,89,1,12],[8.6,33,90,1,12],[8.9,15,91,1,12],[8.1,6,92,1,12],[7.3,15,93,1,12],[6,3,94,1,12],[6,6,95,1,12],[8.8,15,96,1,12],[9.7,18,97,1,12],[11.1,33,98,1,12],[8.8,0,99,1,12],[8.6,24,100,1,12],[8,21,101,1,12],[7.5,45,102,1,12],[6.1,9,103,1,12],[10.3,18,104,1,11],[10,0,105,1,11],[7.6,15,106,1,11],[7.7,0,107,1,11],[7.1,6,108,1,11],[6.6,15,109,1,11],[7.1,9,110,1,11],[5.5,3,111,1,11],[4.9,3,112,1,11],[11,6,113,1,11],[9,15,114,1,11],[9.6,9,115,1,11],[9.7,42,116,1,11],[9.3,27,117,1,11],[8.6,6,118,1,11],[7.4,9,119,1,11],[6.4,0,120,1,11],[6.4,9,121,1,11],[10.9,12,122,1,10],[11.5,12,123,1,10],[10.2,3,124,1,10],[9,0,125,1,10],[9.5,3,126,1,10],[7.2,18,127,1,10],[7.2,9,128,1,10],[6.9,6,129,1,10],[6.4,0,130,1,10],[12.1,18,131,1,10],[10,3,132,1,10],[10,3,133,1,10],[9.1,3,134,1,10],[9.3,6,135,1,10],[9.2,6,136,1,10],[7.4,6,137,1,10],[6.8,39,138,1,10],[6.8,9,139,1,10],[9.4,9,140,1,8],[11,6,141,1,8],[9.9,12,142,1,8],[8.6,9,143,1,8],[8.7,21,144,1,8],[7.6,12,145,1,8],[7.2,3,146,1,8],[6.3,9,147,1,8],[5.7,6,148,1,8],[9.2,3,149,1,8],[11.6,6,150,1,8],[8.1,18,151,1,8],[7.7,3,152,1,8],[7.6,0,153,1,8],[7.1,0,154,1,8],[7.1,0,155,1,8],[6.8,18,156,1,8],[6.3,0,157,1,8],[10.3,24,158,1,3],[12.2,6,159,1,3],[10.8,0,160,1,3],[9.7,3,161,1,3],[9.4,6,162,1,3],[8.8,6,163,1,3],[8,0,164,1,3],[8,0,165,1,3],[6.6,9,166,1,3],[10,12,167,1,3],[9.5,6,168,1,3],[9.5,0,169,1,3],[7.8,24,170,1,3],[8.2,0,171,1,3],[7.6,0,172,1,3],[7.4,12,173,1,3],[6.3,21,174,1,3],[6,15,175,1,3],[8.7,3,176,1,7],[9.5,0,177,1,7],[9.2,3,178,1,7],[7.2,9,179,1,7],[7,3,180,1,7],[6.6,33,181,1,7],[6.8,3,182,1,7],[5.9,21,183,1,7],[5.8,0,184,1,7],[7.9,0,185,1,7],[8.1,3,186,1,7],[8.6,3,187,1,7],[8.2,0,188,1,7],[7,0,189,1,7],[6.8,6,190,1,7],[6.2,3,191,1,7],[5.7,3,192,1,7],[5.7,0,193,1,7],[9.6,15,194,1,6],[11.9,9,195,1,6],[10.3,9,196,1,6],[10.4,6,197,1,6],[9.8,3,198,1,6],[7.5,6,199,1,6],[7.4,3,200,1,6],[7,3,201,1,6],[6.5,12,202,1,6],[11.5,36,203,1,6],[8.7,24,204,1,6],[10.7,6,205,1,6],[9.4,0,206,1,6],[9.1,9,207,1,6],[8.7,12,208,1,6],[8,0,209,1,6],[6.5,0,210,1,6],[6.8,9,211,1,6],[10.7,0,212,1,5],[10.2,9,213,1,5],[9.4,6,214,1,5],[8.4,15,215,1,5],[8.1,6,216,1,5],[8.2,6,217,1,5],[7.8,3,218,1,5],[6.6,9,219,1,5],[10.4,15,220,1,5],[8.3,12,221,1,5],[8.9,21,222,1,5],[9.4,9,223,1,5],[9.1,9,224,1,5],[7.4,27,225,1,5],[7.6,6,226,1,5],[6.6,24,227,1,5],[6.7,6,228,1,5],[10.7,9,229,1,4],[9.2,24,230,1,4],[8.4,0,231,1,4],[10.1,12,232,1,4],[7.1,3,233,1,4],[7.3,0,234,1,4],[7.7,3,235,1,4],[6.6,9,236,1,4],[5.6,6,237,1,4],[9.1,24,238,1,4],[8.5,18,239,1,4],[8.9,9,240,1,4],[9.6,9,241,1,4],[8.6,15,242,1,4],[7.6,12,243,1,4],[6.5,15,244,1,4],[6,18,245,1,4],[8.4,0,246,1,2],[8.9,0,247,1,2],[8.4,0,248,1,2],[8.8,6,249,1,2],[7,0,250,1,2],[6.6,3,251,1,2],[6.3,3,252,1,2],[5.8,21,253,1,2],[5.4,6,254,1,2],[10.4,9,255,1,2],[9.5,12,256,1,2],[8.9,21,257,1,2],[8,9,258,1,2],[8.8,18,259,1,2],[7.6,3,260,1,2],[7.6,15,261,1,2],[7.6,6,262,1,2],[6.1,3,263,1,2],[29.2,27.3,264,1,11],[23.6,15.3,265,1,5],[23.7,15,266,1,2],[23.7,6.6,267,1,13],[17.3,-6,268,1,12],[24.3,42,269,1,13],[24.7,-18,270,1,14],[19,21,271,1,1],[19.3,33,272,1,10],[20.3,27,273,1,6],[30,39.6,274,1,2],[25.4,66,275,1,7],[30.8,30.3,276,1,0],[10,6.3,277,1,0],[21.8,21,278,1,8],[21.9,12.3,279,1,9],[18.8,18,280,1,10],[20.4,27,281,1,11],[25.9,21,282,1,3],[27,39.6,283,1,8],[14.6,15.6,284,1,6],[18.9,21.6,285,1,3],[20.4,18.3,286,1,5],[24.7,42,287,1,4],[8.1,3,288,1,7],[29,9.6,289,1,14],[12.3,-5.4,290,1,4],[21.3,21,291,1,12],[19.2,12,292,1,1],[7.4,0,293,1,9],[10,6,0,0,1],[10.2,39,1,0,1],[10.7,0,2,0,1],[8.2,9,5,0,1],[8.6,6,3,0,1],[6.7,36,294,0,1],[7.4,12,295,0,1],[7.3,12,6,0,1],[6.3,12,8,0,1],[12.3,3,296,0,1],[9.3,0,13,0,1],[9.1,3,10,0,1],[10.3,0,9,0,1],[8.3,3,297,0,1],[9.5,0,12,0,1],[7.5,3,298,0,1],[7.1,0,299,0,1],[6.6,0,300,0,1],[9.6,57,17,0,0],[8.8,24,18,0,0],[8.4,6,19,0,0],[8.4,18,20,0,0],[7.5,18,22,0,0],[7,3,301,0,0],[6.4,33,24,0,0],[6.6,12,302,0,0],[6.4,9,25,0,0],[8.8,24,30,0,0],[9.1,0,27,0,0],[9.7,3,28,0,0],[8.3,6,29,0,0],[8.9,0,31,0,0],[7.7,18,26,0,0],[6.6,3,34,0,0],[6.3,3,32,0,0],[6.2,3,303,0,0],[9,3,35,0,13],[9.9,21,36,0,13],[7.3,24,37,0,13],[7.7,15,38,0,13],[7.1,9,39,0,13],[6.5,21,304,0,13],[6.7,6,42,0,13],[6.1,15,40,0,13],[5.8,3,305,0,13],[9.7,6,44,0,13],[10,6,306,0,13],[10.1,0,46,0,13],[8.3,0,307,0,13],[8.8,9,49,0,13],[9,0,51,0,13],[7.7,9,308,0,13],[6.8,21,309,0,13],[6.5,12,52,0,13],[9.3,9,53,0,14],[10,9,54,0,14],[9.7,15,55,0,14],[8.1,9,56,0,14],[10,15,57,0,14],[7.6,6,58,0,14],[7.1,6,310,0,14],[7,3,311,0,14],[6.3,0,60,0,14],[9.7,6,312,0,14],[11.7,30,63,0,14],[9.8,15,64,0,14],[8.8,9,62,0,14],[8.8,0,66,0,14],[7,3,68,0,14],[6.3,6,69,0,14],[5.8,9,70,0,14],[10.5,6,71,0,9],[8.9,15,75,0,9],[9.2,3,313,0,9],[10.6,9,74,0,9],[8.2,12,314,0,9],[7.9,0,315,0,9],[7.2,36,77,0,9],[6.9,24,316,0,9],[6.6,0,317,0,9],[9.5,12,79,0,9],[9,12,80,0,9],[10.4,12,81,0,9],[8.7,12,82,0,9],[8.6,6,83,0,9],[7.7,9,84,0,9],[8.1,9,85,0,9],[6.8,3,86,0,9],[6.4,3,87,0,9],[10.3,15,88,0,12],[8.8,15,93,0,12],[9.2,27,90,0,12],[8.2,36,89,0,12],[7.5,6,318,0,12],[8.1,12,92,0,12],[7.7,18,319,0,12],[7.2,3,23,0,12],[5.9,3,320,0,12],[7.7,0,321,0,12],[8,3,97,0,12],[9.6,3,99,0,12],[8.3,9,98,0,12],[7.1,21,322,0,12],[7.3,0,323,0,12],[6,9,96,0,12],[6,12,103,0,12],[5.6,30,102,0,12],[9.8,0,104,0,11],[9.2,3,105,0,11],[7.4,3,106,0,11],[7.3,21,107,0,11],[6.6,21,108,0,11],[6.2,0,109,0,11],[5.2,0,111,0,11],[5.7,0,324,0,11],[9.3,6,325,0,11],[8.3,18,114,0,11],[9.5,0,326,0,11],[8.1,9,113,0,11],[7.5,12,327,0,11],[7.6,0,116,0,11],[6,6,120,0,11],[6.4,6,117,0,11],[5.3,0,328,0,11],[10.9,39,122,0,10],[11.4,15,123,0,10],[10.1,12,124,0,10],[8.9,24,125,0,10],[9.4,0,126,0,10],[7.1,18,127,0,10],[7.8,18,329,0,10],[6.9,6,330,0,10],[6.3,0,130,0,10],[11,24,133,0,10],[10.8,15,136,0,10],[9,24,131,0,10],[9.9,0,331,0,10],[8.1,27,139,0,10],[7.9,24,134,0,10],[8.2,0,332,0,10],[6.3,3,137,0,10],[9.5,3,140,0,8],[11.4,3,141,0,8],[9.9,0,142,0,8],[8.8,0,143,0,8],[7.9,3,333,0,8],[8.5,3,144,0,8],[6.7,0,147,0,8],[6.9,18,146,0,8],[5.8,3,148,0,8],[9.4,3,149,0,8],[11.7,9,150,0,8],[8.3,9,151,0,8],[7.9,6,152,0,8],[8.2,12,334,0,8],[7.9,0,156,0,8],[7,6,157,0,8],[6.6,0,153,0,8],[5.6,0,335,0,8],[11.1,9,158,0,3],[13.4,12,159,0,3],[11.5,3,160,0,3],[10,15,336,0,3],[10.1,9,163,0,3],[9.6,3,337,0,3],[9.2,3,162,0,3],[8.7,15,338,0,3],[8.4,0,165,0,3],[9.6,21,167,0,3],[9.2,3,172,0,3],[9.6,9,169,0,3],[7.8,12,170,0,3],[8.4,18,171,0,3],[7.9,0,339,0,3],[6.5,18,174,0,3],[6.1,0,340,0,3],[6.6,0,341,0,3],[8.3,0,176,0,7],[9.3,12,177,0,7],[8.8,0,178,0,7],[7.2,0,179,0,7],[6.9,0,180,0,7],[6.4,3,181,0,7],[6.6,0,182,0,7],[5.9,6,183,0,7],[5.9,0,342,0,7],[8.1,15,185,0,7],[9,12,188,0,7],[9.2,39,187,0,7],[8,0,186,0,7],[9.1,0,190,0,7],[6.2,9,189,0,7],[6.6,12,192,0,7],[6,9,191,0,7],[6.1,21,193,0,7],[9.6,18,194,0,6],[11.7,9,195,0,6],[10.2,0,196,0,6],[10.4,33,197,0,6],[9.5,6,343,0,6],[7.5,12,344,0,6],[7.3,33,200,0,6],[8.4,3,198,0,6],[6.4,0,202,0,6],[12.6,12,203,0,6],[9.8,3,204,0,6],[11.1,0,207,0,6],[10.5,27,206,0,6],[10.2,9,208,0,6],[8.9,9,209,0,6],[7.8,0,345,0,6],[7,3,346,0,6],[10.8,15,212,0,5],[9,6,213,0,5],[8.4,30,214,0,5],[7.9,0,217,0,5],[7.5,0,216,0,5],[6.7,3,347,0,5],[5.9,12,219,0,5],[5.8,9,215,0,5],[5.8,3,348,0,5],[10,33,220,0,5],[8.3,6,221,0,5],[9.5,12,224,0,5],[8.4,12,222,0,5],[8.7,3,223,0,5],[7.8,15,226,0,5],[7.9,6,349,0,5],[6.5,12,227,0,5],[6.6,15,228,0,5],[11.4,24,229,0,4],[9.8,12,230,0,4],[8.8,3,231,0,4],[10.7,18,232,0,4],[7.4,0,233,0,4],[7.5,6,234,0,4],[8.1,0,235,0,4],[7.1,9,236,0,4],[5.9,0,237,0,4],[9.7,6,238,0,4],[8.3,18,239,0,4],[9.7,12,240,0,4],[8.7,12,242,0,4],[8.7,0,350,0,4],[7.2,6,243,0,4],[7,15,351,0,4],[6.3,18,244,0,4],[6.3,18,352,0,4],[9.7,3,353,0,2],[11.3,6,247,0,2],[9,0,248,0,2],[9,3,246,0,2],[7.6,0,250,0,2],[8.1,0,252,0,2],[6.5,18,354,0,2],[6.5,0,251,0,2],[5.7,0,253,0,2],[9.9,0,255,0,2],[8.4,0,256,0,2],[9.3,9,257,0,2],[8.5,0,258,0,2],[8.9,0,261,0,2],[7.3,0,355,0,2],[7.7,0,356,0,2],[6.3,0,262,0,2],[5.7,9,357,0,2],[16,21,358,0,3],[20.1,27.6,359,0,9],[24.8,0.6,360,0,13],[30.5,36,361,0,7],[19.3,12,362,0,1],[23.5,3.6,363,0,5],[18.3,24.6,364,0,8],[18.4,12,365,0,6],[25,9,366,0,4],[15.9,12,367,0,13],[6.8,6.6,368,0,2],[18.6,15,369,0,9],[27.4,45.6,370,0,3],[20.3,36,371,0,8],[27,42,372,0,11],[24,6,373,0,0],[20.6,21.3,374,0,7],[26.4,39,375,0,0],[17.1,27.3,376,0,6],[22.6,18.6,377,0,4],[20.4,3.6,378,0,10],[22.7,39,379,0,2],[30.6,48,380,0,11],[21.1,24,381,0,14],[27.8,12,382,0,5],[16.9,27.3,383,0,1],[19.3,18,384,0,14],[24.2,24,385,0,10],[20.7,-6,386,0,12],[29.2,33,387,0,12]]}}</script>
+<script>
+(function () {
+  "use strict";
+  // Google Analytics: count clicks from these pages into the optimizers
+  document.addEventListener("click", function (e) {
+    var a = e.target.closest && e.target.closest("a[href]"); if (!a || typeof window.gtag !== "function") return;
+    var h = a.getAttribute("href") || "";
+    var sport = /nfl\.three7dfs\.com/.test(h) ? "nfl" : /NBA_Preds/.test(h) ? "nba" : /mlb\.three7dfs\.com/.test(h) ? "mlb" : "";
+    if (sport) window.gtag("event", "open_optimizer", { sport: sport, from_page: location.pathname, link_text: (a.textContent || "").trim().slice(0, 60) });
+  });
+  // menu: one dropdown open at a time; click outside or Esc closes it
+  document.querySelectorAll(".dd").forEach(function (d) {
+    d.addEventListener("toggle", function () { if (d.open) document.querySelectorAll(".dd").forEach(function (o) { if (o !== d) o.open = false; }); });
+  });
+  document.addEventListener("click", function (e) { if (!e.target.closest(".dd")) document.querySelectorAll(".dd[open]").forEach(function (o) { o.open = false; }); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") document.querySelectorAll(".dd[open], .nav-menu[open]").forEach(function (o) { o.open = false; }); });
+  var A;
+  try { A = JSON.parse(document.getElementById("t7-acc").textContent); } catch (e) { A = null; }
+
+  // ---------- helpers ----------
+  function $(id) { return document.getElementById(id); }
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function f1(x) { return x == null ? "" : (Math.round(x * 10) / 10).toFixed(1); }
+  function f0(x) { return x == null ? "" : String(Math.round(x)); }
+  function money(x) { return x == null ? "" : "$" + Number(x).toLocaleString("en-US"); }
+  // Same projection color scale as the app and the home page: sky (low) -> white -> mint (high)
+  var LO = [176, 218, 250], MID = [255, 255, 255], HI = [140, 240, 185];
+  function mix(a, b, t) { return a.map(function (v, i) { return Math.round(v + (b[i] - v) * t); }); }
+  function color(v, min, max) {
+    var t = max === min ? 0.5 : Math.max(0, Math.min(1, (v - min) / (max - min)));
+    var c = t < 0.5 ? mix(LO, MID, t * 2) : mix(MID, HI, (t - 0.5) * 2);
+    return "rgb(" + c.join(",") + ")";
+  }
+  function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
+
+  // ---------- accuracy: DraftKings / FanDuel switch + scatter with filters ----------
+  // [ACC FILTERS] each site's points: { per: [...], perLabel: [...], recent: [period #s], recentLabel, allLabel, oneLabel,
+  // games: [...], names: [...], p: [[proj, act, name#, period#, game#]] }. Periods are nights (NBA) or weeks (NFL),
+  // newest first. Pick the recent ones, all of them, or one; with one picked, pick a game. The line under the chart
+  // recalculates the average miss for exactly what's shown.
+  function drawScatter(box, pts) {
+    if (!box || !box.clientWidth) return;               // hidden: draw when shown
+    if (!pts || !pts.length) { box.innerHTML = '<p class="acc-none">No players match this filter.</p>'; return; }
+    var W = Math.max(300, Math.round(box.clientWidth - 24)), H = Math.round(Math.min(400, Math.max(260, W * 0.7))), m = { l: 44, r: 12, t: 12, b: 40 };
+    var R = pts.length > 2500 ? 2.5 : pts.length > 900 ? 3 : 4;
+    var top = 0;
+    pts.forEach(function (p) { top = Math.max(top, p[0], p[1]); });
+    top = Math.ceil(top / 10) * 10 || 10;
+    function X(v) { return m.l + (Math.max(0, v) / top) * (W - m.l - m.r); }
+    function Y(v) { return H - m.b - (Math.max(0, v) / top) * (H - m.t - m.b); }
+    var step = top > 60 ? 20 : 10, g = "", ax = "";
+    for (var v = 0; v <= top; v += step) {
+      g += '<line x1="' + m.l + '" x2="' + (W - m.r) + '" y1="' + Y(v) + '" y2="' + Y(v) + '"/>';
+      ax += '<text x="' + (m.l - 8) + '" y="' + (Y(v) + 4) + '" text-anchor="end">' + v + "</text>";
+      ax += '<text x="' + X(v) + '" y="' + (H - m.b + 18) + '" text-anchor="middle">' + v + "</text>";
+    }
+    ax += '<text x="' + ((W + m.l) / 2) + '" y="' + (H - 4) + '" text-anchor="middle">Projected</text>';
+    ax += '<text transform="translate(12 ' + ((H - m.b + m.t) / 2) + ') rotate(-90)" text-anchor="middle">Actual</text>';
+    var dots = pts.map(function (p, i) { return '<circle class="dot" data-i="' + i + '" cx="' + X(p[0]).toFixed(1) + '" cy="' + Y(p[1]).toFixed(1) + '" r="' + R + '"/>'; }).join("");
+    box.innerHTML = '<svg viewBox="0 0 ' + W + " " + H + '"><g class="grid">' + g + '</g><line class="diag" x1="' + X(0) + '" y1="' + Y(0) + '" x2="' + X(top) + '" y2="' + Y(top) + '"/><g class="ax">' + ax + "</g><g>" + dots + '</g></svg><div class="tip"></div>';
+    var tip = box.querySelector(".tip"), on = null, svg = box.querySelector("svg");
+    svg.addEventListener("pointermove", function (evt) {
+      var r = svg.getBoundingClientRect(), sx = W / r.width;
+      var mxp = (evt.clientX - r.left) * sx, myp = (evt.clientY - r.top) * sx, best = -1, bd = 400;
+      pts.forEach(function (p, i) { var dx = X(p[0]) - mxp, dy = Y(p[1]) - myp, dd = dx * dx + dy * dy; if (dd < bd) { bd = dd; best = i; } });
+      if (on) on.classList.remove("on");
+      if (best < 0) { tip.style.display = "none"; on = null; return; }
+      var p = pts[best]; on = svg.querySelector('circle[data-i="' + best + '"]'); on.classList.add("on");
+      tip.innerHTML = "<strong>" + esc(p[2]) + "</strong><span>" + esc(p[3]) + " \u00b7 proj " + f1(p[0]) + " \u00b7 actual " + f1(p[1]) + "</span>";
+      tip.style.display = "block";
+      var bx = box.getBoundingClientRect(), tx = evt.clientX - bx.left + 12, ty = evt.clientY - bx.top - 10;
+      if (tx + tip.offsetWidth > bx.width) tx = evt.clientX - bx.left - tip.offsetWidth - 12;
+      tip.style.left = tx + "px"; tip.style.top = ty + "px";
+    });
+    svg.addEventListener("pointerleave", function () { tip.style.display = "none"; if (on) on.classList.remove("on"); on = null; });
+  }
+  var AF = { dk: { per: "recent", game: -1 }, fd: { per: "recent", game: -1 } };
+  function accRows(a, f) {
+    var rec = {}; (a.recent || []).forEach(function (i) { rec[i] = 1; });
+    return a.p.filter(function (q) {
+      if (f.per === "recent") return !!rec[q[3]];
+      if (f.per === "all") return true;
+      if (q[3] !== +f.per) return false;
+      return f.game < 0 || q[4] === f.game;
+    });
+  }
+  function accControls(site) {
+    var a = A && A[site], box = $("chart-" + site); if (!a || !box) return;
+    var fig = box.closest("figure"), c = fig.querySelector(".acc-filt");
+    if (!c) {
+      c = document.createElement("div"); c.className = "acc-filt";
+      c.innerHTML = '<select class="ctl acc-per" aria-label="Which ' + esc(a.oneLabel || "period").toLowerCase() + 's"></select><div class="acc-games" role="group" aria-label="Game"></div>';
+      fig.insertBefore(c, box);
+      var st = document.createElement("p"); st.className = "acc-stat"; fig.appendChild(st);
+      c.querySelector(".acc-per").addEventListener("change", function () { AF[site].per = this.value; AF[site].game = -1; accDraw(site); });
+      c.querySelector(".acc-games").addEventListener("click", function (e) { var b = e.target.closest("button"); if (!b) return; AF[site].game = +b.dataset.g; accDraw(site); });
+      c.querySelector(".acc-per").innerHTML =
+        ((a.recent || []).length && a.recent.length < a.per.length ? '<option value="recent">' + esc(a.recentLabel) + "</option>" : "") +
+        '<option value="all">' + esc(a.allLabel) + "</option>" +
+        '<optgroup label="' + esc(a.oneLabel || "One") + '">' + a.perLabel.map(function (l, i) { return '<option value="' + i + '">' + esc(l) + "</option>"; }).join("") + "</optgroup>";
+      if (!c.querySelector('.acc-per option[value="recent"]') && AF[site].per === "recent") AF[site].per = "all";
+    }
+    c.querySelector(".acc-per").value = AF[site].per;
+  }
+  function accDraw(site) {
+    var a = A && A[site], box = $("chart-" + site); if (!a || !box || !a.p) return;
+    accControls(site);
+    var f = AF[site], fig = box.closest("figure"), gbox = fig.querySelector(".acc-games");
+    var one = f.per !== "recent" && f.per !== "all";
+    if (one) {   // the game buttons for that night / week
+      var gs = {}; a.p.forEach(function (q) { if (q[3] === +f.per && q[4] >= 0) gs[q[4]] = 1; });
+      var ids = Object.keys(gs).map(Number).sort(function (x, y) { return a.games[x] < a.games[y] ? -1 : 1; });
+      gbox.innerHTML = ids.length > 1 ? ['<button type="button" data-g="-1" aria-pressed="' + (f.game < 0) + '">All games</button>'].concat(ids.map(function (g) {
+        return '<button type="button" data-g="' + g + '" aria-pressed="' + (f.game === g) + '">' + esc(a.games[g]) + "</button>"; })).join("") : "";
+    } else gbox.innerHTML = "";
+    var rows = accRows(a, f);
+    var pts = rows.map(function (q) { return [q[0], q[1], a.names[q[2]], a.perLabel[q[3]] + (q[4] >= 0 ? " \u00b7 " + a.games[q[4]] : "")]; });
+    drawScatter(box, pts);
+    var what = f.per === "recent" ? a.recentLabel : f.per === "all" ? a.allLabel : a.perLabel[+f.per] + (f.game >= 0 ? " \u00b7 " + a.games[f.game] : "");
+    var note = fig.querySelector(".acc-note"); if (note) note.textContent = (site === "dk" ? "DraftKings" : "FanDuel") + " points \u00b7 " + (one ? what : what.toLowerCase());
+    var st = fig.querySelector(".acc-stat");
+    if (!rows.length) { st.textContent = ""; return; }
+    var n = rows.length, ae = 0, se = 0, b = 0;
+    rows.forEach(function (q) { var d = q[1] - q[0]; ae += Math.abs(d); se += d * d; b += d; });
+    st.innerHTML = "<strong>" + n.toLocaleString("en-US") + (n === 1 ? " player" : " players") + "</strong> \u00b7 average miss <strong>" + f1(ae / n) + "</strong> \u00b7 RMSE " + f1(Math.sqrt(se / n)) +
+      " \u00b7 bias " + (b / n >= 0 ? "+" : "") + f1(b / n) + (n < 30 ? ' <span class="acc-small">\u00b7 small sample, one game swings a lot</span>' : "");
+  }
+  function showAcc(site) {
+    document.querySelectorAll(".acc-site").forEach(function (b) { b.hidden = b.dataset.site !== site; });
+    document.querySelectorAll("#acc-site button").forEach(function (x) { x.setAttribute("aria-pressed", String(x.dataset.site === site)); });
+    accDraw(site);
+  }
+  var accW = window.innerWidth;
+  window.addEventListener("resize", function () { if (Math.abs(window.innerWidth - accW) < 40) return; accW = window.innerWidth;
+    var on = document.querySelector("#acc-site button[aria-pressed=true]"); accDraw(on ? on.dataset.site : "dk"); });
+  var accSeg = $("acc-site");
+  if (accSeg) {
+    accSeg.addEventListener("click", function (e) { var b = e.target.closest("button"); if (b) showAcc(b.dataset.site); });
+    if (!document.querySelector('.acc-site[data-site="fd"]')) accSeg.hidden = true;   // no FanDuel results yet
+    showAcc("dk");
+  }
+})();
+</script>
+
+</body>
+</html>
