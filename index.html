@@ -324,7 +324,7 @@ footer a { color: var(--muted); }
 .home .intro { color: var(--soft); max-width: 46rem; margin: 0 0 24px; }
 .home h3 { font: 700 1.25rem "Barlow Condensed", sans-serif; margin: 0 0 6px; letter-spacing: .01em; }
 .home p { margin: 0 0 10px; }
-.today { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 22px; }
+.today { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 22px; }
 .tcard { display: flex; flex-direction: column; }
 .tbody { padding: 16px; display: flex; flex-direction: column; gap: 10px; flex: 1; }
 .tsum { color: var(--soft); }
@@ -387,7 +387,7 @@ footer a { color: var(--muted); }
       <li><details class="dd"><summary>NBA</summary>
         <ul><li><a href="/nba/">NBA Projections</a></li><li><a href="/nba/accuracy/">NBA Accuracy</a></li><li><a href="/nba/rewind/">NBA Rewind</a></li><li><a href="/nba/optimizer/">NBA Optimizer</a></li></ul></details></li>
       <li><details class="dd"><summary>MLB</summary>
-        <ul><li><a href="https://mlb.three7dfs.com">MLB Optimizer</a></li></ul></details></li>
+        <ul><li><a href="/mlb/">MLB Projections</a></li><li><a href="/mlb/accuracy/">MLB Accuracy</a></li><li><a href="/mlb/rewind/">MLB Rewind</a></li><li><a href="https://mlb.three7dfs.com">MLB Optimizer</a></li></ul></details></li>
     </ul>
     <a class="btn btn-line nav-signin" href="/nba/optimizer/?signin">Sign in</a>
     <details class="nav-menu">
@@ -398,7 +398,7 @@ footer a { color: var(--muted); }
         <li><a href="/nba/optimizer/?signin">Sign in</a></li>
         <li class="grp">NFL</li><li><a href="/nfl/">NFL Projections</a></li><li><a href="/nfl/accuracy/">NFL Accuracy</a></li><li><a href="/nfl/rewind/">NFL Rewind</a></li><li><a href="/nfl/optimizer/">NFL Optimizer</a></li>
         <li class="grp">NBA</li><li><a href="/nba/">NBA Projections</a></li><li><a href="/nba/accuracy/">NBA Accuracy</a></li><li><a href="/nba/rewind/">NBA Rewind</a></li><li><a href="/nba/optimizer/">NBA Optimizer</a></li>
-        <li class="grp">MLB</li><li><a href="https://mlb.three7dfs.com">MLB Optimizer</a></li>
+        <li class="grp">MLB</li><li><a href="/mlb/">MLB Projections</a></li><li><a href="/mlb/accuracy/">MLB Accuracy</a></li><li><a href="/mlb/rewind/">MLB Rewind</a></li><li><a href="https://mlb.three7dfs.com">MLB Optimizer</a></li>
       </ul>
     </details>
   </div>
@@ -481,6 +481,19 @@ footer a { color: var(--muted); }
           </div>
         </div>
       </article>
+      <article class="card tcard" id="t-mlb" data-src="/mlb/" data-rw="/mlb/rewind/">
+        <div class="card-bar"><span class="card-title">MLB</span><span class="card-note" data-f="meta">Free projections for every slate</span></div>
+        <div class="tbody">
+          <p class="tsum" data-f="sum">DraftKings and FanDuel projections for every hitter and starting pitcher, with the stat line behind each number.</p>
+          <div class="tlinks"><a class="btn btn-solid slim" href="/mlb/">Projections</a><a class="btn btn-line slim" href="https://mlb.three7dfs.com">Optimizer</a></div>
+          <div class="tback">
+            <span class="tback-k">How we did</span>
+            <p class="tacc" data-f="acc">Every projection is graded the next morning against what actually happened.</p>
+            <p class="tacc" data-f="rw"></p>
+            <div class="tlinks"><a class="btn btn-line slim" href="/mlb/rewind/" data-live="/mlb/rewind/index.json" hidden>Rewind</a><a class="btn btn-line slim" href="/mlb/accuracy/">Accuracy</a></div>
+          </div>
+        </div>
+      </article>
     </div>
   </section>
 
@@ -489,7 +502,7 @@ footer a { color: var(--muted); }
       <h2 id="graded-h" class="sec-h">Graded in public, every slate</h2>
       <p>Most projection sites never show how they did. We score every player on every slate against his actual fantasy points, including the misses, and publish it the next morning. Filter by night or week and by game, and check us yourself.</p>
     </div>
-    <div class="band-links"><a class="btn btn-line" href="/nba/accuracy/">NBA accuracy</a><a class="btn btn-line" href="/nfl/accuracy/">NFL accuracy</a></div>
+    <div class="band-links"><a class="btn btn-line" href="/nba/accuracy/">NBA accuracy</a><a class="btn btn-line" href="/nfl/accuracy/">NFL accuracy</a><a class="btn btn-line" href="/mlb/accuracy/">MLB accuracy</a></div>
   </section>
 
   <section class="wrap" id="method" aria-labelledby="method-h">
