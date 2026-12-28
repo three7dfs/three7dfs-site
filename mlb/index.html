@@ -1,0 +1,716 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MLB DFS Projections for Wednesday Oct 14 | DraftKings &amp; FanDuel | Three7 DFS</title>
+<meta name="description" content="Free MLB DFS projections for Wednesday, Oct 14: DraftKings and FanDuel fantasy points, salaries, value, batting orders and projected stat lines for every hitter and pitcher.">
+<link rel="canonical" href="https://three7dfs.com/mlb/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://three7dfs.com/mlb/">
+<meta property="og:title" content="MLB DFS Projections for Wednesday Oct 14 | DraftKings &amp; FanDuel | Three7 DFS">
+<meta property="og:description" content="Free MLB DFS projections for Wednesday, Oct 14: DraftKings and FanDuel fantasy points, salaries, value, batting orders and projected stat lines for every hitter and pitcher.">
+<meta property="og:image" content="https://three7dfs.com/logo.png">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="/favicon.png">
+<style>
+@font-face { font-family: "Barlow"; font-weight: 400; font-display: swap; src: url("/barlow-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Barlow"; font-weight: 500; font-display: swap; src: url("/barlow-latin-500-normal.woff2") format("woff2"); }
+@font-face { font-family: "Barlow"; font-weight: 600; font-display: swap; src: url("/barlow-latin-600-normal.woff2") format("woff2"); }
+@font-face { font-family: "Barlow Condensed"; font-weight: 700; font-display: swap; src: url("/barlow-condensed-latin-700-normal.woff2") format("woff2"); }
+@font-face { font-family: "Barlow Condensed"; font-weight: 800; font-display: swap; src: url("/barlow-condensed-latin-800-normal.woff2") format("woff2"); }
+
+/* Same palette as the site (styles.scss) */
+:root {
+  --field: #121925; --navy: #1A2332; --steel: #3E5C84; --line: #2A3649;
+  --chalk: #F3F5F9; --soft: #C9D2DF; --muted: #9AA8BD; --sky: #B0DAFA; --mint: #8CF0B9;
+  --warn: #F5C46B; --out: #F28B82;
+  --wrap: 1180px;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--field); color: var(--chalk);
+  font-family: "Barlow", system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-size: 17px; line-height: 1.55;
+}
+a { color: var(--sky); }
+a:focus-visible, button:focus-visible, select:focus-visible, input:focus-visible, th button:focus-visible {
+  outline: 2px solid var(--mint); outline-offset: 2px;
+}
+h1, h2, h3 { font-family: "Barlow Condensed", "Barlow", sans-serif; font-weight: 800; line-height: 1; margin: 0; }
+.wrap { max-width: var(--wrap); margin: 0 auto; padding: 0 24px; }
+.num { font-variant-numeric: tabular-nums; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* ---------- Navbar ---------- */
+.nav { border-bottom: 1px solid var(--line); }
+.nav .wrap { display: flex; align-items: center; justify-content: space-between; min-height: 76px; gap: 16px; }
+.nav-logo img { display: block; max-height: 54px; border-radius: 6px; }
+.nav-links { display: flex; gap: 4px; list-style: none; margin: 0; padding: 0; }
+.nav-links a { display: block; padding: 8px 14px; color: var(--chalk); text-decoration: none; font-weight: 500; }
+.nav-links a:hover, .nav-links a[aria-current="page"] { color: var(--mint); }
+.nav-menu { display: none; }
+/* by-sport dropdowns */
+.dd { position: relative; }
+.dd summary { list-style: none; cursor: pointer; padding: 8px 14px; font-weight: 500; color: var(--chalk); }
+.dd summary::-webkit-details-marker { display: none; }
+.dd summary::after { content: ""; display: inline-block; margin-left: 7px; border: 4px solid transparent; border-top-color: currentColor; transform: translateY(2px); }
+.dd summary:hover, .dd summary.on, .dd[open] summary { color: var(--mint); }
+.dd ul { position: absolute; right: 0; top: 100%; list-style: none; margin: 6px 0 0; padding: 6px; min-width: 190px; background: var(--navy); border: 1px solid var(--line); border-radius: 8px; z-index: 6; }
+.dd ul a { display: block; padding: 8px 12px; border-radius: 6px; }
+.dd ul a:hover { background: var(--field); }
+.nav-menu .grp { color: var(--muted); font-size: .78rem; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; padding: 10px 14px 2px; }
+.nav-menu summary { list-style: none; cursor: pointer; padding: 8px 12px; border: 1px solid var(--line); border-radius: 6px; font-weight: 500; }
+.nav-menu summary::-webkit-details-marker { display: none; }
+
+/* ---------- Page head ---------- */
+.head { padding: 44px 0 28px; }
+.eyebrow { color: var(--mint); font-weight: 600; letter-spacing: .04em; text-transform: uppercase; font-size: .82rem; margin: 0 0 10px; }
+.head h1 { font-size: clamp(2.6rem, 6vw, 4.4rem); letter-spacing: -.01em; }
+.head-meta { color: var(--muted); margin: 14px 0 0; font-size: .98rem; }
+.head-meta strong { color: var(--chalk); font-weight: 600; }
+.head-lede { color: var(--soft); max-width: 46rem; margin: 14px 0 22px; }
+.actions { display: flex; flex-wrap: wrap; gap: 12px; }
+.btn { display: inline-block; font: 600 1rem "Barlow", sans-serif; padding: 12px 20px; border-radius: 6px; text-decoration: none; cursor: pointer; }
+.btn-solid { background: var(--chalk); color: var(--field); border: 1px solid var(--chalk); }
+.btn-solid:hover { background: var(--mint); border-color: var(--mint); }
+.btn-line { background: transparent; color: var(--chalk); border: 1px solid var(--steel); }
+.btn-line:hover { border-color: var(--chalk); }
+
+/* ---------- Toolbar ---------- */
+.tools { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; padding: 16px 0; border-top: 1px solid var(--line); }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.seg button { font: 600 .95rem "Barlow", sans-serif; color: var(--muted); background: transparent; border: 0; padding: 9px 16px; cursor: pointer; }
+.seg button + button { border-left: 1px solid var(--line); }
+.seg button[aria-pressed="true"] { background: var(--navy); color: var(--chalk); box-shadow: inset 0 -2px 0 var(--mint); }
+.ctl { font: 500 .95rem "Barlow", sans-serif; color: var(--chalk); background: var(--navy); border: 1px solid var(--line); border-radius: 8px; padding: 9px 12px; min-height: 42px; }
+select.ctl { padding-right: 30px; max-width: 100%; }
+.search { flex: 1 1 200px; min-width: 160px; }
+.search::placeholder { color: var(--muted); }
+.pos { display: inline-flex; flex-wrap: wrap; gap: 6px; }
+.pos button { font: 600 .9rem "Barlow", sans-serif; color: var(--soft); background: transparent; border: 1px solid var(--line); border-radius: 999px; padding: 7px 13px; cursor: pointer; min-height: 38px; }
+.pos button[aria-pressed="true"] { color: var(--field); background: var(--chalk); border-color: var(--chalk); }
+
+/* ---------- Table ---------- */
+.card { background: var(--navy); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.card-bar { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 12px 16px; border-bottom: 1px solid var(--line); }
+.card-title { font: 700 1.25rem "Barlow Condensed", sans-serif; }
+.card-note { color: var(--muted); font-size: .88rem; }
+.scroll { overflow-x: auto; }
+table.proj { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+table.proj th { font-weight: 500; font-size: .84rem; color: var(--muted); padding: 0; border-bottom: 1px solid var(--line); text-align: center; white-space: nowrap; position: sticky; top: 0; background: var(--navy); z-index: 1; }
+table.proj th button { all: unset; display: block; padding: 10px 10px; cursor: pointer; }
+table.proj th button:hover { color: var(--chalk); }
+table.proj th[aria-sort] button { color: var(--chalk); }
+table.proj th[aria-sort="descending"] button::after { content: " \2193"; }
+table.proj th[aria-sort="ascending"] button::after { content: " \2191"; }
+table.proj td { text-align: center; padding: 9px 10px; border-bottom: 1px solid var(--line); vertical-align: middle; white-space: nowrap; }
+table.proj tbody tr:last-child td { border-bottom: 0; }
+table.proj .l { text-align: left; }
+table.proj th.l button { text-align: left; }
+.pn { display: block; font-weight: 600; line-height: 1.2; }
+.pm { display: block; font-size: .8rem; color: var(--muted); }
+.badge { display: inline-block; font-size: .72rem; font-weight: 600; padding: 1px 6px; border-radius: 4px; margin-left: 6px; vertical-align: 1px; }
+.b-out { color: var(--field); background: var(--out); }
+.b-q { color: var(--field); background: var(--warn); }
+/* [CHANGES] What changed */
+.chg { margin: 0 0 14px; }
+.chg > summary { cursor: pointer; list-style: none; display: flex; align-items: baseline; gap: 10px; padding: 12px 16px; }
+.chg > summary::-webkit-details-marker { display: none; }
+.chg > summary::before { content: "\25B8"; color: var(--muted); transition: transform .15s; }
+.chg[open] > summary::before { transform: rotate(90deg); }
+.chg .ct { font: 700 1.25rem "Barlow Condensed", sans-serif; }
+.chg .cs { color: var(--muted); font-size: .88rem; }
+.chg ol { list-style: none; margin: 0; padding: 0 16px 6px; border-top: 1px solid var(--line); }
+.chg li { display: grid; grid-template-columns: 4.6rem 1fr; gap: 4px 12px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.chg li:last-child { border-bottom: 0; }
+.chg .tm { color: var(--muted); font-size: .84rem; font-variant-numeric: tabular-nums; padding-top: 2px; }
+.chg .ti { font-weight: 600; }
+.chg .ti i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 8px; vertical-align: 1px; background: var(--muted); }
+.chg .k-out .ti i { background: var(--out); } .chg .k-down .ti i { background: var(--warn); }
+.chg .k-up .ti i { background: var(--mint); } .chg .k-lineup .ti i { background: var(--sky); }
+.chg .mv { grid-column: 2; display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: .9rem; color: var(--soft); }
+.chg .mv b { font-weight: 600; font-variant-numeric: tabular-nums; color: var(--chalk); }
+.chg .mv .ar { font-size: .72rem; margin-right: 2px; }
+.chg .mv .ar.u { color: var(--mint); } .chg .mv .ar.d { color: var(--out); }
+.chg .val { grid-column: 2; font-size: .86rem; color: var(--muted); }
+.chg .val b { color: var(--chalk); font-weight: 600; }
+.chg .more { display: block; margin: 4px 16px 12px; background: none; border: 1px solid var(--line); color: var(--soft); border-radius: 6px; padding: 7px 12px; font: inherit; cursor: pointer; }
+.chg .none { color: var(--muted); padding: 12px 16px; border-top: 1px solid var(--line); margin: 0; }
+td.pj .d0 { display: block; font-size: .68rem; font-weight: 600; opacity: .72; line-height: 1.1; }
+@media (max-width: 560px) { .chg li { grid-template-columns: 1fr; gap: 3px; } .chg .mv, .chg .val { grid-column: 1; } .chg > summary { flex-wrap: wrap; row-gap: 2px; } }
+.b-st { color: var(--soft); border: 1px solid var(--line); }
+.b-st.cf { color: var(--field); background: var(--mint); border-color: var(--mint); }
+/* [OWNERSHIP] projected GPP ownership column + cash-game tier tags (DraftKings Classic only) */
+.b-chalk { color: var(--field); background: var(--sky); border: 1px solid var(--sky); }
+td.own { color: var(--soft); font-variant-numeric: tabular-nums; }
+table.proj.no-own .ownc { display: none; }
+.own-note { color: var(--muted); }
+.own-legend { margin: 0; padding: 8px 16px; border-bottom: 1px solid var(--line); color: var(--muted); font-size: .84rem; line-height: 1.6; }
+.own-legend b { color: var(--soft); font-weight: 600; }
+.own-legend .badge { margin-left: 2px; }
+@media (max-width: 560px) {
+  table.proj:not(.pool):not(.no-own) td, table.proj:not(.pool):not(.no-own) th button { padding-left: 4px; padding-right: 4px; }
+  table.proj:not(.pool):not(.no-own) td.pj { min-width: 3.3rem; }
+  table.proj:not(.pool):not(.no-own) td.l { min-width: 6.6rem; white-space: normal; }
+  table.proj:not(.pool):not(.no-own) .pn { font-size: .95rem; }
+}
+@media (max-width: 380px) {           /* small phones: Own takes Value's spot (Value is in the tap-to-open line) */
+  table.proj:not(.pool):not(.no-own) td.vl, table.proj:not(.pool):not(.no-own) th[data-k="v"] { display: none; }
+  table.proj:not(.pool):not(.no-own) td.l { min-width: 0; }
+  table.proj:not(.pool):not(.no-own) td { font-size: .92rem; }
+}
+td.pj { font-weight: 600; color: var(--field); border-left: 1px solid var(--line); border-right: 1px solid var(--line); min-width: 4.6rem; }
+td.rg { color: var(--soft); }
+td.vl { color: var(--soft); }
+td.st { color: var(--soft); }
+.pline { display: none; }
+.empty { padding: 28px 16px; text-align: center; color: var(--muted); }
+.count { color: var(--muted); font-size: .88rem; padding: 10px 2px 0; }
+
+/* ---------- Accuracy ---------- */
+.acc { padding: 64px 0 24px; }
+.acc h2, .cta h2 { font-size: clamp(2rem, 4.5vw, 2.8rem); margin-bottom: 12px; }
+.acc-lede { color: var(--soft); max-width: 46rem; margin: 0 0 24px; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 12px; margin-bottom: 20px; }
+.acc-seg { margin: 0 0 16px; }
+.acc-site[hidden], .acc-seg[hidden] { display: none; }
+/* [ACC FILTERS] night picker, game buttons and the stats line under the scatter */
+.acc-filt { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 10px 12px 0; }
+.acc-games { display: flex; flex-wrap: wrap; gap: 6px; }
+.acc-games button { font: inherit; font-size: .82rem; color: var(--soft); background: transparent; border: 1px solid var(--line); border-radius: 999px; padding: 4px 10px; cursor: pointer; }
+.acc-games button[aria-pressed="true"] { color: var(--field); background: var(--mint); border-color: var(--mint); font-weight: 600; }
+.acc-stat { margin: 0; padding: 0 12px 12px; font-size: .88rem; color: var(--soft); }
+.acc-stat strong { color: var(--chalk); }
+.acc-small { color: var(--muted); }
+.acc-none { padding: 40px 12px; text-align: center; color: var(--muted); }
+.tile-s + .tile-s { margin-top: 2px; }
+.mini td.l { white-space: nowrap; }
+.tile { background: var(--navy); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; }
+.tile-k { color: var(--muted); font-size: .88rem; margin: 0 0 6px; }
+.tile-v { font: 800 2.4rem "Barlow Condensed", sans-serif; line-height: 1; margin: 0; }
+.tile-s { color: var(--muted); font-size: .86rem; margin: 8px 0 0; }
+.acc-grid { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 12px; }
+.stack { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.chart { position: relative; padding: 8px 12px 12px; }
+.chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+.chart .ax text { fill: var(--muted); font: 500 12px "Barlow", sans-serif; }
+.chart .grid line { stroke: var(--line); stroke-width: 1; }
+.chart .diag { stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 5 5; }
+.chart .dot { fill: var(--mint); stroke: var(--navy); stroke-width: 2; opacity: .8; }
+.chart .dot.on { opacity: 1; stroke: var(--chalk); }
+.tip { position: absolute; pointer-events: none; background: var(--field); border: 1px solid var(--line); border-radius: 6px; padding: 7px 10px; font-size: .85rem; white-space: nowrap; display: none; z-index: 2; }
+.tip strong { display: block; font-weight: 600; }
+.tip span { color: var(--muted); }
+table.mini { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: .95rem; }
+table.mini th { color: var(--muted); font-weight: 500; font-size: .84rem; text-align: right; padding: 9px 14px; border-bottom: 1px solid var(--line); }
+table.mini td { text-align: right; padding: 8px 14px; border-bottom: 1px solid var(--line); }
+table.mini tr:last-child td { border-bottom: 0; }
+table.mini .l { text-align: left; }
+.better { color: var(--mint); }
+.fine { color: var(--muted); font-size: .86rem; margin: 14px 0 0; max-width: 52rem; }
+
+/* ---------- CTA + footer ---------- */
+.cta { padding: 56px 0 72px; }
+.cta-box { border-top: 1px solid var(--line); padding-top: 48px; display: flex; flex-wrap: wrap; gap: 24px; align-items: center; justify-content: space-between; }
+.cta p { color: var(--soft); margin: 0; max-width: 40rem; }
+footer { border-top: 1px solid var(--line); color: var(--muted); font-size: .92rem; }
+footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; padding-top: 22px; padding-bottom: 28px; }
+footer a { color: var(--muted); }
+
+/* ---------- Phones ---------- */
+@media (max-width: 900px) {
+  .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .acc-grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 760px) {
+  body { font-size: 16px; }
+  .wrap { padding: 0 16px; }
+  .nav-links { display: none; }
+  .nav-menu { display: block; position: relative; }
+  .nav-menu .nav-links { display: block; position: absolute; right: 0; top: 46px; background: var(--navy); border: 1px solid var(--line); border-radius: 8px; padding: 6px; min-width: 220px; z-index: 5; }
+  .head { padding: 28px 0 20px; }
+  .tools { gap: 10px; }
+  .tools .seg, .tools select.ctl, .tools .search { flex: 1 1 100%; }
+  .seg button { flex: 1; }
+  table.proj .wide { display: none; }
+  table.proj td, table.proj th button { padding-left: 8px; padding-right: 8px; }
+  tr.row { cursor: pointer; }
+  table.proj td.l { white-space: normal; min-width: 9.5rem; }
+  .b-st { padding: 1px 4px; }
+  tr.row.open .pline { display: block; color: var(--soft); font-size: .82rem; margin-top: 4px; white-space: normal; }
+  .tile-v { font-size: 2rem; }
+}
+@media (prefers-reduced-motion: no-preference) { .btn, .seg button, .pos button { transition: background-color .15s, border-color .15s, color .15s; } }
+/* ---------- [PHONE] roomier layout on phones ---------- */
+@media (max-width: 760px) {
+  .head { padding-left: 16px; padding-right: 16px; }              /* the title area had no side margin on phones */
+  .t7free { width: calc(100% - 32px); }
+  .head h1 { font-size: clamp(2.1rem, 9vw, 2.6rem); line-height: 1.05; }
+  .head-lede { font-size: .98rem; margin-bottom: 16px; }
+  /* position chips: one row you can swipe instead of two crowded rows */
+  .tools .pos { flex-wrap: nowrap; overflow-x: auto; max-width: 100%; flex: 1 1 100%; -webkit-overflow-scrolling: touch; scrollbar-width: none; padding-bottom: 2px; }
+  .tools .pos::-webkit-scrollbar { display: none; }
+  .tools .pos button { flex: 0 0 auto; min-height: 36px; padding: 6px 13px; }
+  /* card titles: the note goes under the title instead of squeezing beside it */
+  .card:not(.lu) > .card-bar { flex-direction: column; align-items: flex-start; gap: 2px; }
+}
+@media (max-width: 560px) {
+  /* tool buttons: compact, two short rows */
+  .tools #stats, .tools #reset { flex: 1 1 calc(50% - 5px); padding: 8px 6px; font-size: .9rem; }
+  .tool-more { display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .tool-more .btn { padding: 8px 4px; font-size: .84rem; line-height: 1.15; white-space: normal; min-height: 40px; }
+  /* player pool: each player is a small card - name and details on top, controls in one row under it */
+  table.pool, table.pool thead, table.pool tbody { display: block; }
+  table.pool thead { position: sticky; top: 0; z-index: 2; background: var(--navy); }
+  table.pool thead tr, table.pool tr[data-k] {
+    display: grid; grid-template-columns: 34px 34px minmax(0, 1fr) 3.4rem 3.4rem 3.9rem; column-gap: 6px; align-items: center; padding: 0 10px; }
+  table.pool thead th { position: static; border-bottom: 0; background: transparent; }
+  table.pool thead { border-bottom: 1px solid var(--line); }
+  table.pool thead th button { padding: 9px 0 !important; text-align: center; font-size: .78rem; }
+  table.pool thead th.l button { text-align: left; }
+  table.pool tr[data-k] { padding-top: 10px; padding-bottom: 10px; border-bottom: 1px solid var(--line); row-gap: 8px; }
+  table.pool tr[data-k] td { padding: 0 !important; border-bottom: 0; }
+  table.pool tr[data-k] td.l { grid-column: 1 / -1; grid-row: 1; white-space: normal; }
+  table.pool tr[data-k] td:nth-child(1) { grid-column: 1; grid-row: 2; }
+  table.pool tr[data-k] td:nth-child(2) { grid-column: 2; grid-row: 2; }
+  table.pool tr[data-k] td:nth-child(5) { grid-column: 4; grid-row: 2; }
+  table.pool tr[data-k] td:nth-child(7) { grid-column: 5; grid-row: 2; }
+  table.pool tr[data-k] td:nth-child(8) { grid-column: 6; grid-row: 2; }
+  table.pool .pn { font-size: .98rem; overflow-wrap: normal; }
+  table.pool .pm { font-size: .84rem; }
+  table.pool input.ctl { width: 100%; box-sizing: border-box; padding: 7px 3px; }
+  table.pool select.bsel { width: 100%; box-sizing: border-box; }
+  .tg { width: 34px; height: 36px; }
+  body.stats-on table.pool tr.srow { display: block; border-bottom: 1px solid var(--line); }
+  body.stats-on table.pool tr.srow td { display: block; padding: 0 10px 10px !important; }
+  body.stats-on table.pool tr[data-k] { border-bottom: 0; padding-bottom: 6px; }
+  /* [OWNERSHIP] Own % sits in the empty spot of the control row; its header takes the Player header's place */
+  body.has-own table.pool thead th.l { display: none; }
+  body.has-own table.pool thead th.ownc { grid-column: 3; grid-row: 1; }
+  body.has-own table.pool thead th.ownc button { text-align: left !important; }
+  body.has-own table.pool tr[data-k] td.ownc { grid-column: 3; grid-row: 2; text-align: left; font-size: .86rem; padding-left: 2px !important; }
+  /* projections pages: narrower name column so Value fits */
+  table.proj:not(.pool) td.l { min-width: 7.6rem; }
+  table.proj:not(.pool) td, table.proj:not(.pool) th button { padding-left: 6px; padding-right: 6px; }
+}
+@media (max-width: 380px) {           /* small phones (iPhone SE / mini) */
+  table.pool thead tr, table.pool tr[data-k] { grid-template-columns: 30px 30px minmax(0, 1fr) 3.1rem 3.1rem 3.6rem; column-gap: 5px; padding-left: 8px; padding-right: 8px; }
+  table.pool thead th.l { visibility: hidden; }                       /* no room for a "Player" label there */
+  table.pool thead th button { font-size: .72rem; }
+  .tg { width: 30px; }
+}
+
+/* [ACCURACY PAGE] one-line accuracy summary linking to the accuracy page */
+.accsum { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; justify-content: space-between; border: 1px solid var(--line); border-radius: 10px; padding: 12px 16px; margin-top: 8px; margin-bottom: 8px; background: var(--navy); color: var(--soft); }
+.accsum strong { color: var(--chalk); }
+.accsum a { color: var(--mint); font-weight: 600; text-decoration: none; white-space: nowrap; }
+.accsum a:hover { text-decoration: underline; }
+.acclinks { display: flex; flex-wrap: wrap; gap: 6px 18px; }
+/* [SEO] the day's summary, written from the projections (search engines and AI answers quote it) */
+.head-sum { color: var(--soft); max-width: 46rem; margin: -10px 0 22px; font-size: .95rem; line-height: 1.55; }
+.head-sum strong { color: var(--chalk); font-weight: 600; }
+
+/* [PANELS] panels stand apart from the page: lighter fill, firmer edge, tinted header bar, more room between them */
+:root { --navy: #1F2A3C; --line: #2C3A50; --edge: #34445C; --bar: #26344A; }
+.card, .panel, .accsum, .acct { border-color: var(--edge); }
+.card-bar, .chg > summary { background: var(--bar); }
+.chg { margin-bottom: 22px; }
+.card + .card, .card + .chg, .chg + .card { margin-top: 22px; }
+.panel + .panel { margin-top: 20px; }
+.today .card, .steps .panel, .sports .panel, .plans .panel, .tiles .card, .grid .card { margin-top: 0; }   /* side-by-side panels stay level */
+.sec { padding-bottom: 36px; }
+.tools-filter { border-top: 0; padding-top: 0; }
+.chg[hidden] + .tools-filter { padding-top: 4px; }
+
+/* [WHAT-IF] "If he sits" card */
+.wi-btn { border: 0; cursor: pointer; font-family: inherit; }
+.wi-btn:hover, .wi-btn:focus-visible { filter: brightness(1.08); outline: 2px solid var(--warn); outline-offset: 1px; }
+.wi-card { position: absolute; z-index: 60; background: var(--navy); border: 1px solid var(--warn); border-radius: 10px; padding: 12px 14px; color: var(--chalk); font-size: .92rem; }
+.wi-h { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.wi-h b { font: 700 1.15rem "Barlow Condensed", sans-serif; }
+.wi-x { background: none; border: 0; color: var(--muted); font-size: 1.4rem; line-height: 1; cursor: pointer; padding: 0 2px; }
+.wi-why { color: var(--muted); font-size: .85rem; margin: 2px 0 8px; }
+.wi-card ol { list-style: none; margin: 0; padding: 0; }
+.wi-card li { display: grid; grid-template-columns: 1fr auto; gap: 0 10px; padding: 6px 0; border-top: 1px solid var(--line); }
+.wi-n { font-weight: 600; }
+.wi-d { color: var(--mint); font-weight: 600; text-align: right; }
+.wi-m { color: var(--muted); font-weight: 500; font-size: .82rem; }
+.wi-new { grid-column: 1 / -1; color: var(--muted); font-size: .82rem; }
+.wi-none { color: var(--muted); margin: 4px 0; }
+.wi-foot { color: var(--muted); font-size: .78rem; margin: 8px 0 6px; }
+.wi-go { color: var(--mint); font-weight: 600; text-decoration: none; }
+.wi-go:hover { text-decoration: underline; }
+</style>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-3T435K36YH"></script>
+<script>window.dataLayer = window.dataLayer || []; function gtag(){dataLayer.push(arguments);} gtag("js", new Date()); gtag("config", "G-3T435K36YH");</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Dataset","name":"MLB DFS projections for Wednesday, Oct 14","description":"Free MLB DFS projections for Wednesday, Oct 14: DraftKings and FanDuel fantasy points, salaries, value, batting orders and projected stat lines for every hitter and pitcher.","url":"https://three7dfs.com/mlb/","dateModified":"2026-12-28T09:01:12-0500","temporalCoverage":"2026-10-14","isAccessibleForFree":true,"creator":{"@type":"Organization","name":"Three7 DFS","url":"https://three7dfs.com"},"keywords":["MLB DFS projections","DraftKings","FanDuel","daily fantasy baseball","MLB DFS"],"variableMeasured":["DraftKings fantasy points","FanDuel fantasy points","salary","value","batting order","plate appearances","hits","home runs","runs","RBI","stolen bases","strikeouts","innings pitched"]}</script>
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap">
+    <a class="nav-logo" href="/"><img src="/logo-small.png" alt="Three7 DFS home" width="54" height="54"></a>
+    <ul class="nav-links">
+      <li><a href="/#method">How it works</a></li>
+      <li><a href="/#pricing">Pricing</a></li>
+      <li><details class="dd"><summary>NFL</summary>
+        <ul><li><a href="/nfl/">NFL Projections</a></li><li><a href="/nfl/accuracy/">NFL Accuracy</a></li><li><a href="/nfl/rewind/">NFL Rewind</a></li><li><a href="/nfl/optimizer/">NFL Optimizer</a></li></ul></details></li>
+      <li><details class="dd"><summary>NBA</summary>
+        <ul><li><a href="/nba/">NBA Projections</a></li><li><a href="/nba/accuracy/">NBA Accuracy</a></li><li><a href="/nba/rewind/">NBA Rewind</a></li><li><a href="/nba/optimizer/">NBA Optimizer</a></li></ul></details></li>
+      <li><details class="dd"><summary class="on">MLB</summary>
+        <ul><li><a href="/mlb/" aria-current="page">MLB Projections</a></li><li><a href="/mlb/accuracy/">MLB Accuracy</a></li><li><a href="/mlb/rewind/">MLB Rewind</a></li><li><a href="https://mlb.three7dfs.com">MLB Optimizer</a></li></ul></details></li>
+    </ul>
+    <details class="nav-menu">
+      <summary>Menu</summary>
+      <ul class="nav-links">
+        <li><a href="/#method">How it works</a></li>
+        <li><a href="/#pricing">Pricing</a></li>
+        <li class="grp">NFL</li><li><a href="/nfl/">NFL Projections</a></li><li><a href="/nfl/accuracy/">NFL Accuracy</a></li><li><a href="/nfl/rewind/">NFL Rewind</a></li><li><a href="/nfl/optimizer/">NFL Optimizer</a></li>
+        <li class="grp">NBA</li><li><a href="/nba/">NBA Projections</a></li><li><a href="/nba/accuracy/">NBA Accuracy</a></li><li><a href="/nba/rewind/">NBA Rewind</a></li><li><a href="/nba/optimizer/">NBA Optimizer</a></li>
+        <li class="grp">MLB</li><li><a href="/mlb/" aria-current="page">MLB Projections</a></li><li><a href="/mlb/accuracy/">MLB Accuracy</a></li><li><a href="/mlb/rewind/">MLB Rewind</a></li><li><a href="https://mlb.three7dfs.com">MLB Optimizer</a></li>
+      </ul>
+    </details>
+  </div>
+</header>
+
+<main>
+<!-- [FREE WEEK] strip: shows only while the site's free week is on (dates in wrangler.jsonc), then hides itself -->
+<style>
+.t7free { display: none; box-sizing: border-box; max-width: 1200px; margin: 16px auto 4px; padding: 12px 14px 12px 16px; border-radius: 10px;
+          background: #7ee2b8; color: #121925; font-family: "Barlow", system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 1rem;
+          align-items: center; flex-wrap: wrap; gap: 10px 14px; }
+.t7free.on { display: flex; }
+.t7free-t { flex: 1 1 260px; line-height: 1.35; font-weight: 500; }
+.t7free-t b { font-weight: 800; }
+.t7free-a { display: flex; flex-wrap: wrap; gap: 8px; }
+.t7free a { background: #121925; color: #fff !important; text-decoration: none !important; font-weight: 700; padding: 8px 14px; border-radius: 7px; white-space: nowrap; }
+.t7free a:hover { background: #24314a; }
+</style>
+<div class="t7free" id="t7free" role="note">
+  <span class="t7free-t"><b id="t7free-note">Free this week</b> · every optimizer feature, up to 150 lineups, no sign-up<span id="t7free-until"></span></span>
+  <span class="t7free-a"><a href="/nfl/optimizer/" data-ff="nfl">NFL optimizer</a><a href="/nba/optimizer/" data-ff="nba">NBA optimizer</a></span>
+</div>
+<script>
+(function () {
+  var el = document.getElementById("t7free"); if (!el || !window.fetch) return;
+  fetch("/api/me", { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : {}; }).then(function (j) {
+    if (!j || !j.free) return;
+    document.getElementById("t7free-note").textContent = j.free.note || "Free this week";
+    try {
+      var d = new Date(Date.parse(j.free.until) - 1);
+      document.getElementById("t7free-until").textContent = ". Free through " +
+        d.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", timeZone: "America/New_York" }) + ".";
+    } catch (e) {}
+    el.classList.add("on");
+  }).catch(function () {});
+  el.addEventListener("click", function (e) {
+    var a = e.target.closest && e.target.closest("a[data-ff]");
+    if (a && typeof window.gtag === "function") window.gtag("event", "free_week_banner_click", { sport: a.getAttribute("data-ff"), from_page: location.pathname });
+  });
+})();
+</script>
+
+  <section class="head wrap" aria-labelledby="page-h">
+    <p class="eyebrow">Free MLB DFS projections</p>
+    <h1 id="page-h">MLB projections for Wednesday, Oct 14</h1>
+    <p class="head-meta"><strong>1 games</strong> · Updated 9:01 AM ET</p>
+    <p class="head-lede">DraftKings and FanDuel projections for every hitter and starting pitcher on today's slates, with batting orders and the stat line behind each number. Want to change a number or build lineups? Do it in the MLB tool.</p>
+    <p class="head-sum">Top pitcher on today's DraftKings Showdown · LAD@MIL: <strong>Blake Snell</strong> (LAD), 17.2 points at $12,000. Top hitter: <strong>Shohei Ohtani</strong> (LAD), 8.1 points. Best hitter values: <strong>Will Smith</strong> ($6,000, 1.2x), <strong>Teoscar Hernandez</strong> ($7,200, 1.0x), <strong>Jake Bauers</strong> ($6,600, 1.0x). Highest projected run total: <strong>LAD</strong>, 4.5 runs.</p>
+    <div class="actions">
+      <a class="btn btn-solid" href="https://mlb.three7dfs.com">Customize and build lineups</a>
+      <a class="btn btn-line" href="/mlb/accuracy/">How accurate are we?</a>
+    </div>
+  </section>
+
+  <section class="wrap" aria-labelledby="table-h">
+    <h2 id="table-h" class="sr">Player projections</h2>
+    <div class="tools tools-top" role="group" aria-label="Site and slate">
+      <div class="seg" id="site" role="group" aria-label="Site">
+        <button type="button" data-site="dk" aria-pressed="true">DraftKings</button>
+        <button type="button" data-site="fd" aria-pressed="false">FanDuel</button>
+      </div>
+      <label class="sr" for="slate">Slate</label>
+      <select class="ctl" id="slate"></select>
+    </div>
+
+    <div class="tools tools-filter" role="group" aria-label="Filters">
+      <div class="pos" id="pos" role="group" aria-label="Position">
+        <button type="button" data-pos="" aria-pressed="true">Hitters</button>
+        <button type="button" data-pos="P" aria-pressed="false">Pitchers</button>
+        <button type="button" data-pos="C" aria-pressed="false">C</button>
+        <button type="button" data-pos="1B" aria-pressed="false">1B</button>
+        <button type="button" data-pos="2B" aria-pressed="false">2B</button>
+        <button type="button" data-pos="3B" aria-pressed="false">3B</button>
+        <button type="button" data-pos="SS" aria-pressed="false">SS</button>
+        <button type="button" data-pos="OF" aria-pressed="false">OF</button>
+      </div>
+      <label class="sr" for="team">Team</label>
+      <select class="ctl" id="team"><option value="">All teams</option></select>
+      <label class="sr" for="q">Search players</label>
+      <input class="ctl search" id="q" type="search" placeholder="Search players" autocomplete="off">
+    </div>
+
+    <div class="card">
+      <div class="card-bar">
+        <span class="card-title" id="card-title">DraftKings · Showdown · LAD@MIL</span>
+        <span class="card-note" id="card-note">Proj. = our projected fantasy points · <span class="cf-k">&#10003;</span> = confirmed lineup</span>
+      </div>
+      <div class="scroll">
+        <table class="proj mlb" aria-describedby="card-title">
+          <thead id="thead">
+            <tr>
+              <th scope="col" class="l" data-k="n"><button type="button">Player</button></th>
+              <th scope="col" data-k="sal"><button type="button">Salary</button></th>
+              <th scope="col" data-k="p" aria-sort="descending"><button type="button">Proj.</button></th>
+              <th scope="col" data-k="v"><button type="button">Value</button></th>
+              <th scope="col" class="wide" data-k="pa"><button type="button">PA</button></th>
+              <th scope="col" class="wide" data-k="h"><button type="button">H</button></th>
+              <th scope="col" class="wide" data-k="hr"><button type="button">HR</button></th>
+              <th scope="col" class="wide" data-k="r"><button type="button">R</button></th>
+              <th scope="col" class="wide" data-k="rbi"><button type="button">RBI</button></th>
+              <th scope="col" class="wide" data-k="sb"><button type="button">SB</button></th>
+              <th scope="col" class="wide" data-k="bb"><button type="button">BB</button></th>
+              <th scope="col" class="wide" data-k="so"><button type="button">K</button></th>
+            </tr>
+          </thead>
+          <tbody id="rows">
+<tr class="row"><td class="l"><span class="pn">Shohei Ohtani</span><span class="pm"> &middot; LAD vs MIL &middot; bats 2</span></td><td>$9,000</td><td class="pj" style="background:rgb(140,240,185)">8.1</td><td class="vl">0.90x</td><td class="st wide">4.6</td><td class="st wide">1.0</td><td class="st wide">0.2</td><td class="st wide">0.6</td><td class="st wide">0.4</td><td class="st wide">0.1</td><td class="st wide">0.4</td><td class="st wide">1.1</td></tr>
+<tr class="row"><td class="l"><span class="pn">Jackson Chourio</span><span class="pm"> &middot; MIL vs LAD &middot; bats 1</span></td><td>$8,800</td><td class="pj" style="background:rgb(160,243,197)">7.8</td><td class="vl">0.89x</td><td class="st wide">4.6</td><td class="st wide">0.9</td><td class="st wide">0.1</td><td class="st wide">0.6</td><td class="st wide">0.3</td><td class="st wide">0.2</td><td class="st wide">0.4</td><td class="st wide">1.1</td></tr>
+<tr class="row"><td class="l"><span class="pn">Mookie Betts</span><span class="pm"> &middot; LAD vs MIL &middot; bats 1</span></td><td>$8,600</td><td class="pj" style="background:rgb(167,244,201)">7.7</td><td class="vl">0.90x</td><td class="st wide">4.7</td><td class="st wide">1.1</td><td class="st wide">0.2</td><td class="st wide">0.7</td><td class="st wide">0.3</td><td class="st wide">-0.0</td><td class="st wide">0.4</td><td class="st wide">0.6</td></tr>
+<tr class="row"><td class="l"><span class="pn">Teoscar Hernandez</span><span class="pm"> &middot; LAD vs MIL &middot; bats 5</span></td><td>$7,200</td><td class="pj" style="background:rgb(214,250,230)">7.0</td><td class="vl">0.97x</td><td class="st wide">4.2</td><td class="st wide">0.9</td><td class="st wide">0.2</td><td class="st wide">0.5</td><td class="st wide">0.4</td><td class="st wide">0.0</td><td class="st wide">0.3</td><td class="st wide">1.0</td></tr>
+<tr class="row"><td class="l"><span class="pn">Will Smith</span><span class="pm"> &middot; LAD vs MIL &middot; bats 3</span></td><td>$6,000</td><td class="pj" style="background:rgb(214,250,230)">7.0</td><td class="vl">1.17x</td><td class="st wide">4.5</td><td class="st wide">0.9</td><td class="st wide">0.2</td><td class="st wide">0.6</td><td class="st wide">0.4</td><td class="st wide">0.0</td><td class="st wide">0.5</td><td class="st wide">0.9</td></tr>
+<tr class="row"><td class="l"><span class="pn">Kyle Tucker</span><span class="pm"> &middot; LAD vs MIL &middot; bats 6</span></td><td>$7,600</td><td class="pj" style="background:rgb(235,252,243)">6.7</td><td class="vl">0.88x</td><td class="st wide">4.1</td><td class="st wide">0.8</td><td class="st wide">0.1</td><td class="st wide">0.5</td><td class="st wide">0.3</td><td class="st wide">0.1</td><td class="st wide">0.4</td><td class="st wide">0.7</td></tr>
+<tr class="row"><td class="l"><span class="pn">William Contreras</span><span class="pm"> &middot; MIL vs LAD &middot; bats 3</span></td><td>$8,200</td><td class="pj" style="background:rgb(241,253,247)">6.6</td><td class="vl">0.80x</td><td class="st wide">4.4</td><td class="st wide">0.9</td><td class="st wide">0.1</td><td class="st wide">0.5</td><td class="st wide">0.3</td><td class="st wide">0.1</td><td class="st wide">0.4</td><td class="st wide">1.0</td></tr>
+<tr class="row"><td class="l"><span class="pn">Jake Bauers</span><span class="pm"> &middot; MIL vs LAD &middot; bats 5</span></td><td>$6,600</td><td class="pj" style="background:rgb(255,255,255)">6.4</td><td class="vl">0.97x</td><td class="st wide">4.2</td><td class="st wide">0.7</td><td class="st wide">0.1</td><td class="st wide">0.4</td><td class="st wide">0.3</td><td class="st wide">0.1</td><td class="st wide">0.5</td><td class="st wide">1.1</td></tr>
+<tr class="row"><td class="l"><span class="pn">Andy Pages</span><span class="pm"> &middot; LAD vs MIL &middot; bats 7</span></td><td>$7,000</td><td class="pj" style="background:rgb(250,253,255)">6.3</td><td class="vl">0.90x</td><td class="st wide">4.0</td><td class="st wide">0.9</td><td class="st wide">0.1</td><td class="st wide">0.4</td><td class="st wide">0.3</td><td class="st wide">0.1</td><td class="st wide">0.3</td><td class="st wide">0.7</td></tr>
+<tr class="row"><td class="l"><span class="pn">Freddie Freeman</span><span class="pm"> &middot; LAD vs MIL &middot; bats 4</span></td><td>$8,000</td><td class="pj" style="background:rgb(250,253,255)">6.3</td><td class="vl">0.79x</td><td class="st wide">4.4</td><td class="st wide">0.9</td><td class="st wide">0.1</td><td class="st wide">0.5</td><td class="st wide">0.3</td><td class="st wide">0.0</td><td class="st wide">0.3</td><td class="st wide">0.9</td></tr>
+<tr class="row"><td class="l"><span class="pn">Christian Yelich</span><span class="pm"> &middot; MIL vs LAD &middot; bats 2</span></td><td>$6,400</td><td class="pj" style="background:rgb(241,248,254)">6.1</td><td class="vl">0.95x</td><td class="st wide">4.5</td><td class="st wide">0.8</td><td class="st wide">0.1</td><td class="st wide">0.5</td><td class="st wide">0.2</td><td class="st wide">0.1</td><td class="st wide">0.4</td><td class="st wide">1.2</td></tr>
+<tr class="row"><td class="l"><span class="pn">Brice Turang</span><span class="pm"> &middot; MIL vs LAD &middot; bats 4</span></td><td>$8,400</td><td class="pj" style="background:rgb(222,240,253)">5.7</td><td class="vl">0.68x</td><td class="st wide">4.3</td><td class="st wide">0.8</td><td class="st wide">0.1</td><td class="st wide">0.4</td><td class="st wide">0.2</td><td class="st wide">0.1</td><td class="st wide">0.4</td><td class="st wide">1.1</td></tr>
+<tr class="row"><td class="l"><span class="pn">Cooper Pratt</span><span class="pm"> &middot; MIL vs LAD &middot; bats 6</span></td><td>$4,800</td><td class="pj" style="background:rgb(213,235,252)">5.5</td><td class="vl">1.15x</td><td class="st wide">4.0</td><td class="st wide">0.7</td><td class="st wide">0.1</td><td class="st wide">0.3</td><td class="st wide">0.2</td><td class="st wide">0.2</td><td class="st wide">0.3</td><td class="st wide">1.1</td></tr>
+<tr class="row"><td class="l"><span class="pn">Miguel Rojas</span><span class="pm"> &middot; LAD vs MIL &middot; bats 8</span></td><td>$3,400</td><td class="pj" style="background:rgb(199,229,251)">5.2</td><td class="vl">1.53x</td><td class="st wide">3.9</td><td class="st wide">0.8</td><td class="st wide">0.1</td><td class="st wide">0.4</td><td class="st wide">0.2</td><td class="st wide">0.0</td><td class="st wide">0.2</td><td class="st wide">0.5</td></tr>
+<tr class="row"><td class="l"><span class="pn">Tommy Edman</span><span class="pm"> &middot; LAD vs MIL &middot; bats 9</span></td><td>$5,400</td><td class="pj" style="background:rgb(195,227,251)">5.1</td><td class="vl">0.94x</td><td class="st wide">3.8</td><td class="st wide">0.8</td><td class="st wide">0.1</td><td class="st wide">0.3</td><td class="st wide">0.2</td><td class="st wide">0.1</td><td class="st wide">0.2</td><td class="st wide">0.7</td></tr>
+<tr class="row"><td class="l"><span class="pn">Garrett Mitchell</span><span class="pm"> &middot; MIL vs LAD &middot; bats 8</span></td><td>$5,800</td><td class="pj" style="background:rgb(181,220,250)">4.8</td><td class="vl">0.83x</td><td class="st wide">3.8</td><td class="st wide">0.6</td><td class="st wide">0.0</td><td class="st wide">0.3</td><td class="st wide">0.1</td><td class="st wide">0.2</td><td class="st wide">0.4</td><td class="st wide">1.2</td></tr>
+<tr class="row"><td class="l"><span class="pn">Joey Ortiz</span><span class="pm"> &middot; MIL vs LAD &middot; bats 9</span></td><td>$4,200</td><td class="pj" style="background:rgb(181,220,250)">4.8</td><td class="vl">1.14x</td><td class="st wide">3.7</td><td class="st wide">0.7</td><td class="st wide">0.1</td><td class="st wide">0.3</td><td class="st wide">0.2</td><td class="st wide">0.1</td><td class="st wide">0.3</td><td class="st wide">0.8</td></tr>
+<tr class="row"><td class="l"><span class="pn">Sal Frelick</span><span class="pm"> &middot; MIL vs LAD &middot; bats 7</span></td><td>$3,600</td><td class="pj" style="background:rgb(176,218,250)">4.7</td><td class="vl">1.31x</td><td class="st wide">3.9</td><td class="st wide">0.8</td><td class="st wide">0.0</td><td class="st wide">0.3</td><td class="st wide">0.1</td><td class="st wide">0.1</td><td class="st wide">0.3</td><td class="st wide">0.7</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <p class="count" id="count">18 DraftKings hitter projections shown (Showdown · LAD@MIL). Use the filters for other slates and FanDuel.</p>
+  </section>
+
+  <section class="wrap" id="accuracy" aria-label="Accuracy"><div class="accsum"><span>Last slate (Wed, Sep 2): our DraftKings projections missed by <strong>5.9 points</strong> on average across 295 players. Last 7 days: 5.8.</span><span class="acclinks"><a href="/mlb/rewind/">Rewind last night &rarr;</a> <a href="/mlb/accuracy/">See full accuracy &rarr;</a></span></div></section>
+
+  <section class="cta wrap" aria-labelledby="cta-h">
+    <div class="cta-box">
+      <div>
+        <h2 id="cta-h">Disagree with a number?</h2>
+        <p>Change any projection, lock and stack teams, and build lineups for DraftKings and FanDuel in the MLB tool.</p>
+      </div>
+      <a class="btn btn-solid" href="https://mlb.three7dfs.com">Open the MLB tool</a>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p style="margin:0">© 2026 Three7 DFS · <a href="/terms.html">Terms</a> · <a href="/privacy.html">Privacy</a> · <a href="mailto:support@three7dfs.com">support@three7dfs.com</a></p>
+    <p style="margin:0">Not affiliated with DraftKings or FanDuel. 18+ only.</p>
+  </div>
+</footer>
+
+<script id="t7-data" type="application/json">{"date":"2026-10-14","updated":"2026-12-28T09:01:09-0500","slates":[{"site":"dk","key":"SD:LAD@MIL","label":"Showdown · LAD@MIL","lock":null,"sd":true,"n":20},{"site":"fd","key":"SD:LAD@MIL","label":"Showdown · LAD@MIL","lock":null,"sd":true,"n":18}],"players":[{"n":"Blake Snell","tm":"LAD","opp":"MIL","pp":true,"hand":"L","ord":null,"cf":false,"pa":21.6,"h":4.25,"hr":0.44,"r":2.3,"rbi":1.19,"sb":0.72,"bb":1.98,"so":5.82,"ip":5.1,"w":0.58,"tr":4.5,"or":3.8,"pf":100.4,"dk":{"p":17.2,"pos":null,"sl":{"SD:LAD@MIL":12000},"id":{"SD:LAD@MIL":"44496068"},"a":18.7,"act":null},"fd":null},{"n":"Robert Gasser","tm":"MIL","opp":"LAD","pp":true,"hand":"L","ord":null,"cf":false,"pa":21.4,"h":4.99,"hr":0.88,"r":2.79,"rbi":1.88,"sb":0.24,"bb":1.61,"so":3.79,"ip":4.9,"w":0.42,"tr":3.8,"or":4.5,"pf":102,"dk":{"p":9.1,"pos":null,"sl":{"SD:LAD@MIL":11000},"id":{"SD:LAD@MIL":"44496069"},"a":13.8,"act":null},"fd":null},{"n":"Shohei Ohtani","tm":"LAD","opp":"MIL","pp":false,"hand":"L","ord":2,"cf":false,"pa":4.58,"h":0.96,"hr":0.23,"r":0.64,"rbi":0.42,"sb":0.07,"bb":0.37,"so":1.1,"ip":null,"w":null,"tr":4.5,"or":3.8,"pf":102,"dk":{"p":8.1,"pos":null,"sl":{"SD:LAD@MIL":9000},"id":{"SD:LAD@MIL":"44496070"},"a":9,"act":null},"fd":{"p":10.6,"pos":null,"sl":{"SD:LAD@MIL":10000},"id":{"SD:LAD@MIL":"135377-82440"},"a":11.9,"act":null}},{"n":"Jackson Chourio","tm":"MIL","opp":"LAD","pp":false,"hand":"R","ord":1,"cf":false,"pa":4.61,"h":0.94,"hr":0.14,"r":0.61,"rbi":0.28,"sb":0.19,"bb":0.4,"so":1.14,"ip":null,"w":null,"tr":3.8,"or":4.5,"pf":100.4,"dk":{"p":7.8,"pos":null,"sl":{"SD:LAD@MIL":8800},"id":{"SD:LAD@MIL":"44496071"},"a":9.6,"act":null},"fd":{"p":10,"pos":null,"sl":{"SD:LAD@MIL":13000},"id":{"SD:LAD@MIL":"135377-165611"},"a":12.6,"act":null}},{"n":"Mookie Betts","tm":"LAD","opp":"MIL","pp":false,"hand":"R","ord":1,"cf":false,"pa":4.7,"h":1.07,"hr":0.17,"r":0.68,"rbi":0.34,"sb":-0,"bb":0.41,"so":0.58,"ip":null,"w":null,"tr":4.5,"or":3.8,"pf":102,"dk":{"p":7.7,"pos":null,"sl":{"SD:LAD@MIL":8600},"id":{"SD:LAD@MIL":"44496072"},"a":7.7,"act":null},"fd":{"p":10,"pos":null,"sl":{"SD:LAD@MIL":9000},"id":{"SD:LAD@MIL":"135377-39151"},"a":10.2,"act":null}},{"n":"Teoscar Hernandez","tm":"LAD","opp":"MIL","pp":false,"hand":"R","ord":5,"cf":false,"pa":4.25,"h":0.86,"hr":0.18,"r":0.51,"rbi":0.37,"sb":0.05,"bb":0.35,"so":1.02,"ip":null,"w":null,"tr":4.5,"or":3.8,"pf":102,"dk":{"p":7,"pos":null,"sl":{"SD:LAD@MIL":7200},"id":{"SD:LAD@MIL":"44496078"},"a":7,"act":null},"fd":{"p":9.1,"pos":null,"sl":{"SD:LAD@MIL":8000},"id":{"SD:LAD@MIL":"135377-73023"},"a":9.2,"act":null}},{"n":"Will Smith","tm":"LAD","opp":"MIL","pp":false,"hand":"R","ord":3,"cf":false,"pa":4.5,"h":0.88,"hr":0.17,"r":0.58,"rbi":0.37,"sb":0,"bb":0.46,"so":0.93,"ip":null,"w":null,"tr":4.5,"or":3.8,"pf":102,"dk":{"p":7,"pos":null,"sl":{"SD:LAD@MIL":6000},"id":{"SD:LAD@MIL":"44496082"},"a":6.2,"act":null},"fd":{"p":9.3,"pos":null,"sl":{"SD:LAD@MIL":4800},"id":{"SD:LAD@MIL":"135377-79401"},"a":8.2,"act":null}},{"n":"Kyle Tucker","tm":"LAD","opp":"MIL","pp":false,"hand":"L","ord":6,"cf":false,"pa":4.13,"h":0.84,"hr":0.12,"r":0.46,"rbi":0.29,"sb":0.11,"bb":0.42,"so":0.68,"ip":null,"w":null,"tr":4.5,"or":3.8,"pf":102,"dk":{"p":6.7,"pos":null,"sl":{"SD:LAD@MIL":7600},"id":{"SD:LAD@MIL":"44496076"},"a":7.2,"act":null},"fd":{"p":8.6,"pos":null,"sl":{"SD:LAD@MIL":7000},"id":{"SD:LAD@MIL":"135377-79125"},"a":9.6,"act":null}},{"n":"William Contreras","tm":"MIL","opp":"LAD","pp":false,"hand":"R","ord":3,"cf":false,"pa":4.42,"h":0.86,"hr":0.12,"r":0.52,"rbi":0.28,"sb":0.08,"bb":0.43,"so":0.99,"ip":null,"w":null,"tr":3.8,"or":4.5,"pf":100.4,"dk":{"p":6.6,"pos":null,"sl":{"SD:LAD@MIL":8200},"id":{"SD:LAD@MIL":"44496074"},"a":7.9,"act":null},"fd":{"p":8.6,"pos":null,"sl":{"SD:LAD@MIL":9400},"id":{"SD:LAD@MIL":"135377-102284"},"a":10.5,"act":null}},{"n":"Jake Bauers","tm":"MIL","opp":"LAD","pp":false,"hand":"L","ord":5,"cf":false,"pa":4.17,"h":0.7,"hr":0.12,"r":0.44,"rbi":0.27,"sb":0.14,"bb":0.5,"so":1.13,"ip":null,"w":null,"tr":3.8,"or":4.5,"pf":100.4,"dk":{"p":6.4,"pos":null,"sl":{"SD:LAD@MIL":6600},"id":{"SD:LAD@MIL":"44496080"},"a":8.4,"act":null},"fd":{"p":8.3,"pos":null,"sl":{"SD:LAD@MIL":8400},"id":{"SD:LAD@MIL":"135377-79255"},"a":11.3,"act":null}},{"n":"Andy Pages","tm":"LAD","opp":"MIL","pp":false,"hand":"R","ord":7,"cf":false,"pa":4,"h":0.86,"hr":0.13,"r":0.44,"rbi":0.29,"sb":0.07,"bb":0.31,"so":0.74,"ip":null,"w":null,"tr":4.5,"or":3.8,"pf":102,"dk":{"p":6.3,"pos":null,"sl":{"SD:LAD@MIL":7000},"id":{"SD:LAD@MIL":"44496079"},"a":8.3,"act":null},"fd":{"p":8.1,"pos":null,"sl":{"SD:LAD@MIL":12000},"id":{"SD:LAD@MIL":"135377-146695"},"a":11,"act":null}},{"n":"Freddie Freeman","tm":"LAD","opp":"MIL","pp":false,"hand":"L","ord":4,"cf":false,"pa":4.37,"h":0.91,"hr":0.12,"r":0.5,"rbi":0.33,"sb":0.03,"bb":0.3,"so":0.9,"ip":null,"w":null,"tr":4.5,"or":3.8,"pf":102,"dk":{"p":6.3,"pos":null,"sl":{"SD:LAD@MIL":8000},"id":{"SD:LAD@MIL":"44496075"},"a":7.5,"act":null},"fd":{"p":8.2,"pos":null,"sl":{"SD:LAD@MIL":7400},"id":{"SD:LAD@MIL":"135377-11334"},"a":9.7,"act":null}},{"n":"Christian Yelich","tm":"MIL","opp":"LAD","pp":false,"hand":"L","ord":2,"cf":false,"pa":4.49,"h":0.83,"hr":0.08,"r":0.49,"rbi":0.21,"sb":0.11,"bb":0.38,"so":1.25,"ip":null,"w":null,"tr":3.8,"or":4.5,"pf":100.4,"dk":{"p":6.1,"pos":null,"sl":{"SD:LAD@MIL":6400},"id":{"SD:LAD@MIL":"44496081"},"a":7.5,"act":null},"fd":{"p":7.7,"pos":null,"sl":{"SD:LAD@MIL":6600},"id":{"SD:LAD@MIL":"135377-21609"},"a":9.9,"act":null}},{"n":"Brice Turang","tm":"MIL","opp":"LAD","pp":false,"hand":"L","ord":4,"cf":false,"pa":4.29,"h":0.77,"hr":0.06,"r":0.42,"rbi":0.21,"sb":0.13,"bb":0.39,"so":1.07,"ip":null,"w":null,"tr":3.8,"or":4.5,"pf":100.4,"dk":{"p":5.7,"pos":null,"sl":{"SD:LAD@MIL":8400},"id":{"SD:LAD@MIL":"44496073"},"a":9.2,"act":null},"fd":{"p":7.4,"pos":null,"sl":{"SD:LAD@MIL":11800},"id":{"SD:LAD@MIL":"135377-102353"},"a":12.3,"act":null}},{"n":"Cooper Pratt","tm":"MIL","opp":"LAD","pp":false,"hand":"R","ord":6,"cf":false,"pa":4.05,"h":0.7,"hr":0.06,"r":0.35,"rbi":0.18,"sb":0.19,"bb":0.32,"so":1.09,"ip":null,"w":null,"tr":3.8,"or":4.5,"pf":100.4,"dk":{"p":5.5,"pos":null,"sl":{"SD:LAD@MIL":4800},"id":{"SD:LAD@MIL":"44496087"},"a":6.8,"act":null},"fd":{"p":7,"pos":null,"sl":{"SD:LAD@MIL":5000},"id":{"SD:LAD@MIL":"135377-222816"},"a":8.7,"act":null}},{"n":"Miguel Rojas","tm":"LAD","opp":"MIL","pp":false,"hand":"R","ord":8,"cf":false,"pa":3.88,"h":0.83,"hr":0.09,"r":0.36,"rbi":0.22,"sb":0.01,"bb":0.25,"so":0.54,"ip":null,"w":null,"tr":4.5,"or":3.8,"pf":102,"dk":{"p":5.2,"pos":null,"sl":{"SD:LAD@MIL":3400},"id":{"SD:LAD@MIL":"44496093"},"a":3.4,"act":null},"fd":{"p":6.5,"pos":null,"sl":{"SD:LAD@MIL":3400},"id":{"SD:LAD@MIL":"135377-13390"},"a":4.4,"act":null}},{"n":"Tommy Edman","tm":"LAD","opp":"MIL","pp":false,"hand":"S","ord":9,"cf":false,"pa":3.76,"h":0.76,"hr":0.09,"r":0.34,"rbi":0.2,"sb":0.07,"bb":0.24,"so":0.74,"ip":null,"w":null,"tr":4.5,"or":3.8,"pf":102,"dk":{"p":5.1,"pos":null,"sl":{"SD:LAD@MIL":5400},"id":{"SD:LAD@MIL":"44496084"},"a":6.6,"act":null},"fd":{"p":6.5,"pos":null,"sl":{"SD:LAD@MIL":5600},"id":{"SD:LAD@MIL":"135377-108450"},"a":8.8,"act":null}},{"n":"Garrett Mitchell","tm":"MIL","opp":"LAD","pp":false,"hand":"L","ord":8,"cf":false,"pa":3.81,"h":0.61,"hr":0.05,"r":0.29,"rbi":0.14,"sb":0.16,"bb":0.36,"so":1.22,"ip":null,"w":null,"tr":3.8,"or":4.5,"pf":100.4,"dk":{"p":4.8,"pos":null,"sl":{"SD:LAD@MIL":5800},"id":{"SD:LAD@MIL":"44496083"},"a":6.8,"act":null},"fd":{"p":6.1,"pos":null,"sl":{"SD:LAD@MIL":5400},"id":{"SD:LAD@MIL":"135377-146697"},"a":9.1,"act":null}},{"n":"Joey Ortiz","tm":"MIL","opp":"LAD","pp":false,"hand":"R","ord":9,"cf":false,"pa":3.69,"h":0.68,"hr":0.06,"r":0.3,"rbi":0.16,"sb":0.11,"bb":0.29,"so":0.85,"ip":null,"w":null,"tr":3.8,"or":4.5,"pf":100.4,"dk":{"p":4.8,"pos":null,"sl":{"SD:LAD@MIL":4200},"id":{"SD:LAD@MIL":"44496090"},"a":5.2,"act":null},"fd":{"p":6.1,"pos":null,"sl":{"SD:LAD@MIL":4000},"id":{"SD:LAD@MIL":"135377-164513"},"a":6.7,"act":null}},{"n":"Sal Frelick","tm":"MIL","opp":"LAD","pp":false,"hand":"L","ord":7,"cf":false,"pa":3.93,"h":0.75,"hr":0.04,"r":0.33,"rbi":0.15,"sb":0.06,"bb":0.31,"so":0.69,"ip":null,"w":null,"tr":3.8,"or":4.5,"pf":100.4,"dk":{"p":4.7,"pos":null,"sl":{"SD:LAD@MIL":3600},"id":{"SD:LAD@MIL":"44496092"},"a":5,"act":null},"fd":{"p":5.9,"pos":null,"sl":{"SD:LAD@MIL":3800},"id":{"SD:LAD@MIL":"135377-165605"},"a":6.6,"act":null}}]}</script>
+<style>
+.cf-k, .cf { color: var(--mint, #8CF0B9); font-weight: 700; }
+.hand { color: var(--muted); font-weight: 600; font-size: .85em; }
+table.mlb td.st, table.mlb th.wide { min-width: 42px; }
+</style>
+<script>
+(function () {
+  "use strict";
+  document.querySelectorAll(".dd").forEach(function (d) {
+    d.addEventListener("toggle", function () { if (d.open) document.querySelectorAll(".dd").forEach(function (o) { if (o !== d) o.open = false; }); });
+  });
+  document.addEventListener("click", function (e) { if (!e.target.closest(".dd")) document.querySelectorAll(".dd[open]").forEach(function (o) { o.open = false; }); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") document.querySelectorAll(".dd[open], .nav-menu[open]").forEach(function (o) { o.open = false; }); });
+  document.addEventListener("click", function (e) {
+    var a = e.target.closest && e.target.closest("a[href]"); if (!a || typeof window.gtag !== "function") return;
+    if (/mlb\.three7dfs\.com/.test(a.getAttribute("href") || "")) window.gtag("event", "open_optimizer", { sport: "mlb", from_page: location.pathname });
+  });
+  var D;
+  try { D = JSON.parse(document.getElementById("t7-data").textContent); } catch (e) { return; }
+
+  function $(id) { return document.getElementById(id); }
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function f1(x) { return x == null ? "" : (Math.round(x * 10) / 10).toFixed(1); }
+  function money(x) { return x == null ? "" : "$" + Number(x).toLocaleString("en-US"); }
+  var LO = [176, 218, 250], MID = [255, 255, 255], HI = [140, 240, 185];
+  function mix(a, b, t) { return a.map(function (v, i) { return Math.round(v + (b[i] - v) * t); }); }
+  function color(v, min, max) {
+    var t = max === min ? 0.5 : Math.max(0, Math.min(1, (v - min) / (max - min)));
+    return "rgb(" + (t < 0.5 ? mix(LO, MID, t * 2) : mix(MID, HI, (t - 0.5) * 2)).join(",") + ")";
+  }
+  function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
+
+  var S = { site: store("t7mlb.site") === "fd" ? "fd" : "dk", slate: null, pos: "", team: "", q: "", sort: "p", dir: -1 };
+  var slates = D.slates || [];
+  function slatesFor(site) { return slates.filter(function (s) { return s.site === site; }); }
+  function firstOpen(list) {   // the next Classic slate that hasn't locked yet, else the biggest
+    var now = Date.now(), best = null;
+    list.forEach(function (s) { if (s.sd || !s.lock) return; var t = Date.parse(s.lock); if (t > now && (!best || s.n > best.n)) best = { k: s.key, n: s.n }; });
+    if (best) return best.k;
+    var big = list.slice().sort(function (a, b) { return (b.n || 0) - (a.n || 0); })[0];
+    return big ? big.key : null;
+  }
+  function pitchView() { return S.pos === "P"; }
+
+  // hitters: PA H HR R RBI SB BB K; pitchers: IP K H R BB Win%
+  var HCOLS = [["pa", "PA"], ["h", "H"], ["hr", "HR"], ["r", "R"], ["rbi", "RBI"], ["sb", "SB"], ["bb", "BB"], ["so", "K"]];
+  var PCOLS = [["ip", "IP"], ["so", "K"], ["h", "H"], ["r", "R"], ["bb", "BB"], ["w", "Win %"], ["tr", "Opp runs"], ["pf", "Park"]];
+  function head() {
+    var cols = pitchView() ? PCOLS : HCOLS;
+    var th = function (k, l, cls) { return '<th scope="col"' + (cls ? ' class="' + cls + '"' : "") + ' data-k="' + k + '"><button type="button">' + l + "</button></th>"; };
+    $("thead").innerHTML = "<tr>" + th("n", "Player", "l") + th("sal", "Salary") + th("p", "Proj.") + th("v", "Value") +
+      cols.map(function (c) { return th(c[0], c[1], "wide"); }).join("") + "</tr>";
+  }
+
+  function rowsFor() {
+    return D.players.map(function (p) {
+      var x = p[S.site]; if (!x || !x.sl || !(S.slate in x.sl)) return null;
+      var sal = x.sl[S.slate];
+      var pos = p.pp ? "P" : (x.pos || "");
+      return { n: p.n, tm: p.tm, opp: p.opp, pp: p.pp, pos: pos, hand: p.hand, ord: p.ord, cf: p.cf, sal: sal, p: x.p,
+               v: sal ? x.p / (sal / 1000) : null, pa: p.pa, h: p.h, hr: p.hr, r: p.r, rbi: p.rbi, sb: p.sb, bb: p.bb, so: p.so,
+               ip: p.ip, w: p.w == null ? null : p.w * 100, tr: p.or, pf: p.pf };
+    }).filter(function (r) {
+      if (!r) return false;
+      if (pitchView()) { if (!r.pp) return false; }
+      else { if (r.pp) return false; if (S.pos && r.pos.split("/").indexOf(S.pos) < 0) return false; }
+      if (S.team && r.tm !== S.team) return false;
+      if (S.q && r.n.toLowerCase().indexOf(S.q) < 0) return false;
+      return true;
+    });
+  }
+
+  function render() {
+    head();
+    var rows = rowsFor(), k = S.sort, d = S.dir;
+    rows.sort(function (a, b) {
+      var x = a[k], y = b[k];
+      if (k === "n") return d * String(x).localeCompare(String(y));
+      x = x == null ? -1e9 : x; y = y == null ? -1e9 : y;
+      return d * (x - y) || (b.p - a.p);
+    });
+    var ps = rows.map(function (r) { return r.p; }), mn = Math.min.apply(null, ps), mx = Math.max.apply(null, ps);
+    var cols = pitchView() ? PCOLS : HCOLS;
+    $("rows").innerHTML = rows.map(function (r) {
+      var meta = esc(r.pos) + " · " + esc(r.tm) + " vs " + esc(r.opp) + (r.ord ? " · bats " + r.ord + (r.cf ? ' <span class="cf" title="Confirmed lineup">&#10003;</span>' : "") : "");
+      var line = cols.map(function (c) { return c[1] + " " + (c[0] === "w" ? (r.w == null ? "" : Math.round(r.w) + "%") : c[0] === "pf" ? (r.pf == null ? "" : Math.round(r.pf)) : f1(r[c[0]])); }).join(" · ");
+      return '<tr class="row"><td class="l"><span class="pn">' + esc(r.n) + (r.hand ? ' <span class="hand">(' + esc(r.hand) + ")</span>" : "") + "</span>" +
+        '<span class="pm">' + meta + '</span><span class="pline">' + esc(line) + "</span></td>" +
+        "<td>" + money(r.sal) + "</td>" +
+        '<td class="pj" style="background:' + color(r.p, mn, mx) + '">' + f1(r.p) + "</td>" +
+        '<td class="vl">' + (r.v == null ? "" : r.v.toFixed(2) + "x") + "</td>" +
+        cols.map(function (c) {
+          var v = r[c[0]];
+          return '<td class="st wide">' + (c[0] === "w" ? (v == null ? "" : Math.round(v) + "%") : c[0] === "pf" ? (v == null ? "" : Math.round(v)) : f1(v)) + "</td>";
+        }).join("") + "</tr>";
+    }).join("") || '<tr><td class="empty" colspan="12">No players match these filters.</td></tr>';
+    var sl = slates.filter(function (s) { return s.site === S.site && s.key === S.slate; })[0];
+    $("card-title").textContent = (S.site === "dk" ? "DraftKings" : "FanDuel") + (sl ? " · " + sl.label : "");
+    $("count").textContent = rows.length + (rows.length === 1 ? " player" : " players") +
+      (sl && sl.sd ? " · Showdown: salary and value are the UTIL / FLEX price; a captain scores 1.5x" : "") + " · tap a row on your phone for the full stat line";
+    document.querySelectorAll("#thead th").forEach(function (th) {
+      if (th.dataset.k === S.sort) th.setAttribute("aria-sort", S.dir < 0 ? "descending" : "ascending");
+    });
+  }
+
+  function fillSlates() {
+    var list = slatesFor(S.site), cl = list.filter(function (s) { return !s.sd; }), sd = list.filter(function (s) { return s.sd; });
+    var opt = function (s) { return '<option value="' + esc(s.key) + '">' + esc(s.label) + "</option>"; };
+    $("slate").innerHTML = !sd.length ? cl.map(opt).join("") :
+      (cl.length ? '<optgroup label="Classic">' + cl.map(opt).join("") + "</optgroup>" : "") + '<optgroup label="Showdown">' + sd.map(opt).join("") + "</optgroup>";
+    if (!list.some(function (s) { return s.key === S.slate; })) S.slate = firstOpen(cl.length ? cl : sd);
+    $("slate").value = S.slate || "";
+    var teams = {};
+    D.players.forEach(function (p) { var x = p[S.site]; if (x && x.sl && S.slate in x.sl) teams[p.tm] = 1; });
+    $("team").innerHTML = '<option value="">All teams</option>' + Object.keys(teams).sort().map(function (t) { return '<option value="' + esc(t) + '">' + esc(t) + "</option>"; }).join("");
+    if (!teams[S.team]) S.team = ""; $("team").value = S.team;
+  }
+
+  $("site").addEventListener("click", function (e) {
+    var b = e.target.closest("button"); if (!b) return;
+    S.site = b.dataset.site; store("t7mlb.site", S.site);
+    this.querySelectorAll("button").forEach(function (x) { x.setAttribute("aria-pressed", String(x === b)); });
+    fillSlates(); render();
+  });
+  $("slate").addEventListener("change", function () { S.slate = this.value; fillSlates(); render(); });
+  $("team").addEventListener("change", function () { S.team = this.value; render(); });
+  $("q").addEventListener("input", function () { S.q = this.value.trim().toLowerCase(); render(); });
+  $("pos").addEventListener("click", function (e) {
+    var b = e.target.closest("button"); if (!b) return;
+    var was = pitchView(); S.pos = b.dataset.pos;
+    if (was !== pitchView() && S.sort !== "n" && S.sort !== "sal" && S.sort !== "p" && S.sort !== "v") { S.sort = "p"; S.dir = -1; }
+    this.querySelectorAll("button").forEach(function (x) { x.setAttribute("aria-pressed", String(x === b)); });
+    render();
+  });
+  $("thead").addEventListener("click", function (e) {
+    var th = e.target.closest("th"); if (!th) return;
+    var k = th.dataset.k;
+    if (S.sort === k) S.dir = -S.dir; else { S.sort = k; S.dir = k === "n" ? 1 : -1; }
+    render();
+  });
+  $("rows").addEventListener("click", function (e) { var tr = e.target.closest("tr.row"); if (tr) tr.classList.toggle("open"); });
+
+  document.querySelectorAll("#site button").forEach(function (x) { x.setAttribute("aria-pressed", String(x.dataset.site === S.site)); });
+  fillSlates(); render();
+})();
+</script>
+<!-- [NEW NUMBERS] offer a refresh when newer projections are published -->
+<style>
+/* new numbers published while the page is open */
+.newproj { position: fixed; left: 50%; transform: translateX(-50%); bottom: 24px; z-index: 60; display: flex; gap: 10px; align-items: center; background: var(--chalk); color: var(--field); border-radius: 10px; padding: 10px 12px 10px 16px; box-shadow: 0 6px 24px rgba(0,0,0,.35); font: 600 .95rem "Barlow", sans-serif; max-width: calc(100% - 32px); box-sizing: border-box; }
+.newproj button { font: 700 .9rem "Barlow", sans-serif; border-radius: 6px; padding: 7px 12px; cursor: pointer; border: 0; background: var(--field); color: var(--chalk); white-space: nowrap; }
+.newproj .np-x { background: none; color: var(--field); padding: 4px 6px; }
+.newproj .np-t { flex: 1 1 auto; }
+.newproj .np-n { font-weight: 500; }
+@media (max-width: 560px) { .newproj { width: calc(100% - 32px); } .newproj .np-n { display: block; } }
+</style>
+<script>
+/* New numbers published while the page is open: check every 3 minutes (only the file's
+   fingerprint, not the whole page) and offer a one-tap refresh. */
+var T7New = (function () {
+  function watch(url, note, onUpdate) {
+    var base = null, shown = false;
+    function tag() {
+      return fetch(url + (url.indexOf("?") < 0 ? "?" : "&") + "h=" + Date.now(), { method: "HEAD", cache: "no-store" })
+        .then(function (r) { return r.ok ? (r.headers.get("etag") || r.headers.get("last-modified") || "") : ""; }).catch(function () { return ""; });
+    }
+    function look() {
+      if (document.hidden || shown) return;
+      tag().then(function (t) {
+        if (!t) return;
+        if (base == null) { base = t; return; }
+        if (t !== base) show();
+      });
+    }
+    function show() {
+      shown = true;
+      var d = document.createElement("div"); d.className = "newproj"; d.setAttribute("role", "status");
+      d.innerHTML = '<span class="np-t">New projections are out.' + (note ? ' <span class="np-n">' + note + "</span>" : "") + "</span>" +
+        '<button type="button" class="np-go">Update</button><button type="button" class="np-x" aria-label="Dismiss">✕</button>';
+      document.body.appendChild(d);
+      d.querySelector(".np-go").addEventListener("click", function () { if (onUpdate) onUpdate(); else location.reload(); });
+      d.querySelector(".np-x").addEventListener("click", function () { d.remove(); });
+    }
+    look(); setInterval(look, 180000);
+    document.addEventListener("visibilitychange", look);
+  }
+  return { watch: watch };
+})();
+T7New.watch("/mlb/");
+</script>
+</body>
+</html>
