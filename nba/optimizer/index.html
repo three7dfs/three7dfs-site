@@ -2647,8 +2647,8 @@ var T7Sim = T7SimFactory();
   function anyAct(lu) { return lu.some(function (x) { return x.act != null && !Array.isArray(x.act); }); }
   function hasAll(lu, f) { return lu.every(function (x) { return x[f] != null && !Array.isArray(x[f]); }); }
   var LSORT = "build";
-  // [PICKS] GPP score: ceiling minus 0.1 pt per % of total projected ownership (upside the field doesn't share)
-  function gppScore(lu) { return tot(lu, "ceil") - (lu.some(function (x) { return x.own != null; }) ? 0.1 * tot(lu, "own") : 0); }
+  // [PICKS] GPP score: ceiling minus 0.2 pt per % of total projected ownership (upside the field doesn't share)
+  function gppScore(lu) { return tot(lu, "ceil") - (lu.some(function (x) { return x.own != null; }) ? 0.2 * tot(lu, "own") : 0); }
   // [PICKS] cash score: floor plus 2 pts per cash chalk player (counting up to 5) - safe, and with the field
   function chalkN(lu) { return Math.min(5, lu.filter(function (x) { return !!x.ct; }).length); }
   // [CASH] cash score = projection (floor only breaks exact ties). Our backtests: plain projection beat the old
