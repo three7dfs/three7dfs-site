@@ -164,7 +164,7 @@ tr.is-out td:first-child, tr.is-out td:nth-child(2) { opacity: 1; }
 
 /* results */
 .res-head { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; margin-bottom: 14px; }
-.lus { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; }
+.lus { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }   /* two lineups per row */
 .pool-scroll { max-height: min(70vh, 640px); overflow: auto; }
 .pool-scroll table.proj th { top: 0; }
 .lu .card-bar { padding: 10px 14px; }
@@ -784,7 +784,7 @@ body.rewind-on #night { border-color: var(--warn); }
           </div>
           <select class="ctl lsort" id="lsort" aria-label="Sort lineups">
             <option value="build">Sort: build order</option><option value="proj">Sort: projection</option>
-            <option value="ceil">Sort: ceiling</option><option value="floor">Sort: floor</option><option value="avg">Sort: average</option><option value="own" data-own>Sort: GPP Own (lowest)</option><option value="cash" title="Highest projected lineups first: what tested best for cash">Sort: cash (projection)</option><option value="gpp">Sort: GPP score</option>
+            <option value="ceil">Sort: ceiling</option><option value="floor">Sort: floor</option><option value="avg">Sort: average</option><option value="own" data-own>Sort: GPP Own (lowest)</option><option value="cash" title="Projection plus 0.05 points per 1% of projected cash ownership">Sort: cash score</option><option value="gpp">Sort: GPP score</option>
             <option value="s_top1" data-sim hidden disabled>Sort: sim top 1%</option><option value="s_win" data-sim hidden disabled>Sort: sim win odds</option><option value="s_cash" data-sim hidden disabled>Sort: sim cash %</option>
             <option value="act" data-rw>Sort: actual</option>
           </select>
@@ -2649,13 +2649,13 @@ var T7Sim = T7SimFactory();
   function anyAct(lu) { return lu.some(function (x) { return x.act != null && !Array.isArray(x.act); }); }
   function hasAll(lu, f) { return lu.every(function (x) { return x[f] != null && !Array.isArray(x[f]); }); }
   var LSORT = "build";
-  // [PICKS] GPP score: ceiling minus 0.2 pt per % of total projected ownership (upside the field doesn't share)
-  function gppScore(lu) { return tot(lu, "ceil") - (lu.some(function (x) { return x.own != null; }) ? 0.2 * tot(lu, "own") : 0); }
+  // [PICKS] GPP score: ceiling minus 0.1 pt per % of total projected ownership (upside the field doesn't share)
+  function gppScore(lu) { return tot(lu, "ceil") - (lu.some(function (x) { return x.own != null; }) ? 0.1 * tot(lu, "own") : 0); }
   // [PICKS] cash score: floor plus 2 pts per cash chalk player (counting up to 5) - safe, and with the field
   function chalkN(lu) { return Math.min(5, lu.filter(function (x) { return !!x.ct; }).length); }
-  // [CASH] cash score = projection (floor only breaks exact ties). Our backtests: plain projection beat the old
+  // [CASH] before 01/01/2027: cash score = projection (floor only breaks exact ties). Our backtests: plain projection beat the old
   // floor + chalk formula for cash, both for single lineups and when picking from many. Ownership plays no part.
-  function cashScore(lu) { return tot(lu, "proj") + 0.001 * tot(lu, "floor"); }
+  function cashScore(lu) { return tot(lu, "proj") + 0.05 * tot(lu, "cown") + 0.001 * tot(lu, "floor"); }   // [CASH OWN] + 0.05 per 1% of projected cash ownership
   function cmpL(a, b) {
     if (LSORT.indexOf("s_") === 0) {                                            // [SIM] best odds first
       var k = LSORT.slice(2), sa = simStats(a), sb = simStats(b);
@@ -2680,7 +2680,7 @@ var T7Sim = T7SimFactory();
     if (L.length < 5 || !L.every(function (lu) { return hasAll(lu, "floor") && hasAll(lu, "ceil"); })) return P;
     var top = Math.max.apply(null, L.map(function (lu) { return tot(lu, "proj"); }));
     var all = L.map(function (lu, i) { return i; });
-    all.sort(function (a, b) { return cashScore(L[b]) - cashScore(L[a]) || a - b; })   // [CASH] the 2 highest projected
+    all.sort(function (a, b) { return cashScore(L[b]) - cashScore(L[a]) || a - b; })   // [CASH] the 2 best cash scores
        .slice(0, 2).forEach(function (i) { P[i] = "cash"; });
     all.filter(function (i) { return !P[i]; }).sort(function (a, b) { return gppScore(L[b]) - gppScore(L[a]) || a - b; })
        .slice(0, Math.max(1, Math.round(L.length * 0.2))).forEach(function (i) { P[i] = "gpp"; });
@@ -2843,7 +2843,7 @@ var T7Sim = T7SimFactory();
         var gb = function (g) { var on = inGroup(g, lu); return '<button type="button" class="gb" data-g="' + g + '" data-sig="' + sig + '" aria-pressed="' + on + '">' +
           (on ? "\u2713 " : "+ ") + GNAME[g] + "</button>"; };
         return '<div class="lu-foot">' + gb("cash") + gb("gpp") +
-          (pick ? '<span class="pick pick-' + pick + '" title="' + (pick === "cash" ? "Suggested for cash: among the highest projected lineups (what tested best for cash)" :
+          (pick ? '<span class="pick pick-' + pick + '" title="' + (pick === "cash" ? "Suggested for cash: among the best cash scores (projection plus a small bonus for cash ownership)" :
                   "Suggested for GPPs: high ceiling for its ownership") + '">' + GNAME[pick] + " pick</span>" : "") + "</div>";
       })()) + "</div>";
   }
