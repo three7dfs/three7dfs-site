@@ -164,7 +164,7 @@ tr.is-out td:first-child, tr.is-out td:nth-child(2) { opacity: 1; }
 
 /* results */
 .res-head { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; margin-bottom: 14px; }
-.lus { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; }
+.lus { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }   /* two lineups per row */
 .pool-scroll { max-height: min(70vh, 640px); overflow: auto; }
 .pool-scroll table.proj th { top: 0; }
 .lu .card-bar { padding: 10px 14px; }
@@ -175,6 +175,8 @@ tr.is-out td:first-child, tr.is-out td:nth-child(2) { opacity: 1; }
 .lu tr:last-child td { border-bottom: 0; }
 .lu td.sl { color: var(--muted); width: 3.4rem; font-size: .82rem; }
 .lu td.nm { overflow: hidden; text-overflow: ellipsis; }
+.lu .lown { display: block; color: var(--muted); font-size: .74rem; line-height: 1.25; }   /* [LINEUP OWN] */
+.lu tr.gone .lown { text-decoration: none; }
 .lu td.tm { color: var(--muted); font-size: .82rem; width: 2.9rem; }
 .lu td.sa { width: 4.3rem; }
 .lu td.pp { width: 3.9rem; }
@@ -659,7 +661,7 @@ body.free .prem-off { opacity: .45; pointer-events: none; }
           </div>
           <select class="ctl" id="pteam" aria-label="Team"><option value="">All teams</option></select>
           <input class="ctl search" id="q" type="search" placeholder="Search players" autocomplete="off">
-          <label class="fbox" id="fownw" hidden title="Show players at or under this projected ownership">Own &le; <input class="ctl fnum" id="fown" type="number" min="0" max="100" step="5" inputmode="decimal" placeholder="any" aria-label="Show players at or under this projected ownership %">%</label>
+          <label class="fbox" id="fownw" hidden title="Show players at or under this projected GPP ownership">GPP Own &le; <input class="ctl fnum" id="fown" type="number" min="0" max="100" step="5" inputmode="decimal" placeholder="any" aria-label="Show players at or under this projected ownership %">%</label>
           <label class="fbox" title="Show players at or above this projected value (points per $1K of salary)">Value &ge; <input class="ctl fnum" id="fval" type="number" min="0" step="0.5" inputmode="decimal" placeholder="any" aria-label="Show players at or above this projected value">x</label>
           <button type="button" class="btn btn-line slim" id="stats" aria-pressed="false">Show stats</button>
           <button type="button" class="btn btn-line slim" id="reset">Reset changes</button>
@@ -677,7 +679,7 @@ body.free .prem-off { opacity: .45; pointer-events: none; }
         </div>
         <div class="card">
           <div class="card-bar"><span class="card-title">Player pool</span><span class="card-note">Proj and Exp % are yours to change · blank = ours</span></div>
-          <p class="own-legend" id="ownleg" hidden><b>Own %</b> = projected GPP ownership (Showdown: flex, with captain under it) · <span class="badge b-chalk">Chalk</span> our projected top 12 cash-game plays (Classic). Tip: filter <b>Own &le;</b> and <b>Value &ge;</b> to find low-owned value plays.</p>
+          <p class="own-legend" id="ownleg" hidden><b>GPP Own</b> = projected ownership in tournaments (Showdown: flex, with captain under it) · <span class="badge b-chalk">Chalk</span> our projected top 12 cash-game plays (Classic). Tip: filter <b>GPP Own &le;</b> and <b>Value &ge;</b> to find low-owned value plays.</p>
           <div class="scroll pool-scroll">
             <table class="proj pool">
               <thead><tr>
@@ -692,7 +694,7 @@ body.free .prem-off { opacity: .45; pointer-events: none; }
                 <th class="wide"><button type="button" data-sort="v">Value</button></th>
                 <th class="wide" title="Kickoff forecast: temperature · chance of rain or snow · wind. Sorts by wind."><button type="button" data-sort="wx">Weather</button></th>
                 <th class="optc"><button type="button" data-sort="opt">Opt %</button></th>
-                <th class="ownc" title="Projected GPP ownership (Showdown: flex, captain underneath)"><button type="button" data-sort="own">Own %</button></th>
+                <th class="ownc" title="Projected GPP ownership (Showdown: flex, captain underneath)"><button type="button" data-sort="own">GPP Own</button></th>
                 <th class="stat"><button type="button" data-sort="rg">Range</button></th>
                 <th class="stat"><button type="button" data-sort="py">Pass yds</button></th>
                 <th class="stat"><button type="button" data-sort="ptd">Pass TD</button></th>
@@ -803,7 +805,7 @@ body.free .prem-off { opacity: .45; pointer-events: none; }
           </div>
           <select class="ctl lsort" id="lsort" aria-label="Sort lineups">
             <option value="build">Sort: build order</option><option value="proj">Sort: projection</option>
-            <option value="ceil">Sort: ceiling</option><option value="floor">Sort: floor</option><option value="avg">Sort: average</option><option value="own" data-own hidden disabled>Sort: ownership (lowest)</option><option value="cash" title="Highest projected lineups first: what tested best for cash">Sort: cash (projection)</option><option value="gpp">Sort: GPP score</option>
+            <option value="ceil">Sort: ceiling</option><option value="floor">Sort: floor</option><option value="avg">Sort: average</option><option value="own" data-own hidden disabled>Sort: GPP Own (lowest)</option><option value="cash" title="Highest projected lineups first: what tested best for cash">Sort: cash (projection)</option><option value="gpp">Sort: GPP score</option>
             <option value="act" data-rw>Sort: actual</option>
           </select>
           <div class="dl-btns">
@@ -908,6 +910,7 @@ var T7Opt = (function () {
                  id: x.id ? x.id[slate] : null, salary: +x.sl[slate], proj: Math.round(proj * 10) / 10,
                  floor: x.f, ceil: x.c, avg: x.a, act: x.act,
                  own: x.ow && slate in x.ow ? x.ow[slate] : null, ct: x.ct && slate in x.ct ? x.ct[slate] : null,   // [OWNERSHIP]
+                 cown: x.oc && x.oc[slate] != null ? +x.oc[slate] : null,                                        // [CASH OWN] projected cash-game ownership %
                  lock: !!e.lock, out: !!e.out, boost: Math.max(-90, Math.min(100, +e.boost || 0)),
                  exp: num(e.exp) != null ? Math.max(0, Math.min(1, +e.exp / 100)) : null });
     });
@@ -1041,7 +1044,7 @@ var T7Opt = (function () {
         left.forEach(function (r, k) { if (j < 0 && (sl === "FLEX" ? r === flex : r.pos === want && r !== flex)) j = k; });
         var r = left.splice(j, 1)[0];
         out.push({ slot: sl, key: r.key, name: r.name, id: r.id, team: r.team, opp: r.opp, game: r.game, salary: r.salary,
-                   proj: r.proj, pos: r.pos, floor: r.floor, ceil: r.ceil, avg: r.avg, act: r.act, own: r.own, ct: r.ct });
+                   proj: r.proj, pos: r.pos, floor: r.floor, ceil: r.ceil, avg: r.avg, act: r.act, own: r.own, cown: r.cown, ct: r.ct });
       });
       return out;
     });
@@ -2266,7 +2269,7 @@ var T7New = (function () {
         '<td><button type="button" class="tg lk" data-a="lock" aria-pressed="' + !!e.lock + '" aria-label="Lock ' + esc(r.n) + '">' + LOCK + '</button></td>' +
         '<td><button type="button" class="tg ex" data-a="out" aria-pressed="' + !!e.out + '" aria-label="Leave out ' + esc(r.n) + '">\u2715</button></td>' +
         '<td class="l"><span class="pn">' + esc(r.n) + badge + '</span><span class="pm">' + teamDot(r.tm) + esc(r.pos) + " \u00b7 " + esc(r.tm) + " vs " + esc(r.opp) + wxTag(wxOf(r.tm)) + '<span class="msal"> \u00b7 ' + (S.contest === "Tiers" ? esc(r.tier || "") : STATC[S.contest] ? "" : money(r.sal)) + "</span>" + (r.opt != null ? '<span class="mopt"> \u00b7 opt ' + Math.round(100 * r.opt) + "%</span>" : "") +
-          (r.ow && r.ow.own != null ? '<span class="mown"> \u00b7 ' + f1(r.ow.own) + "% own" + (r.ow.cpt != null ? ", CPT " + f1(r.ow.cpt) + "%" : "") + "</span>" : "") +
+          (r.ow && r.ow.own != null ? '<span class="mown"> \u00b7 ' + f1(r.ow.own) + "% GPP own" + (r.ow.cpt != null ? ", CPT " + f1(r.ow.cpt) + "%" : "") + "</span>" : "") +
           (!S.night && r.x && r.x.d0 != null ? ' <span class="d0 ' + (r.x.d0 > 0 ? "u" : "d") + '" title="Projection ' + (r.x.d0 > 0 ? "up " : "down ") + Math.abs(r.x.d0).toFixed(1) + ' pts since the first update this week (see What changed on the projections page)">' + (r.x.d0 > 0 ? "\u25B2" : "\u25BC") + Math.abs(r.x.d0).toFixed(1) + "</span>" : "") + (S.night ? '<span class="mact"> \u00b7 ' + (r.act == null ? "\u2013" : f1(r.act)) + " actual</span>" : "") + "</span>" +
           "</td>" +
         '<td class="num sal">' + (S.contest === "Tiers" ? esc(r.tier || "") : STATC[S.contest] ? "\u2013" : money(r.sal) + (r.csal ? '<span class="pm">' + (S.site === "dk" ? "CPT " : "MVP ") + money(r.csal) + "</span>" : "")) + "</td>" +
@@ -2401,7 +2404,7 @@ var T7New = (function () {
   $("dlt").addEventListener("click", function () {
     var rows = rowData().sort(function (a, b) { return b.pj - a.pj; }), tp = !!STATC[S.contest];
     saveCsv("three7_nfl_projections_" + fileTag() + ".csv", [["ID", "Name", "Team", "Opp", "Pos", S.contest === "Tiers" ? "Tier" : "Salary", S.contest === "TotalYards" ? "Yards" : S.contest === "Touchdowns" ? "TDs" : "Proj", "Floor", "Ceiling", "Value",
-      "Opt %", "Own %", "CPT own %", "Cash chalk", "Pass yds", "Pass TD", "INT", "Rush yds", "Rush TD", "Rec", "Rec yds", "Rec TD"]].concat(rows.map(function (r) {
+      "Opt %", "GPP Own %", "CPT GPP Own %", "Cash chalk", "Pass yds", "Pass TD", "INT", "Rush yds", "Rush TD", "Rec", "Rec yds", "Rec TD"]].concat(rows.map(function (r) {
       var p = r.p;
       return [siteIdsOf(p)[0] || "", r.n, r.tm, r.opp, r.pos, S.contest === "Tiers" ? r.tier : tp ? "" : r.sal, fmtP(r.pj), tp ? "" : f1(r.x.f), tp ? "" : f1(r.x.c),
               r.v == null || tp ? "" : r.v.toFixed(2), r.opt == null ? "" : Math.round(100 * r.opt),
@@ -2686,6 +2689,11 @@ var T7New = (function () {
   function tierTag(t) {   // [OWNERSHIP] Core and Likely shown as one "Chalk" tag, as on NBA: together they're the reliable read
     return t === "Core" || t === "Likely" || t === "Chalk" ? ' <span class="badge b-chalk" title="Cash chalk: one of the 12 players we project as the most-owned in cash games this slate">Chalk</span>' : "";
   }
+  function lineOwn(x) {   // [LINEUP OWN] each player's projected ownership under his name (Showdown: for the slot he's in)
+    var w = function (v) { return v > 0 && v < 1 ? "<1%" : Math.round(v) + "%"; }, a = [];
+    if (x.own != null) a.push("GPP " + w(x.own)); if (x.cown != null) a.push("Cash " + w(x.cown));
+    return a.length ? '<span class="lown" title="Projected ownership">' + esc(a.join(" \u00b7 ")) + "</span>" : "";
+  }
   function card(lu, title, cls, pick) {
     var rw = !!result.rewind;
     var line2 = [hasAll(lu, "floor") ? "Floor <b>" + f1(tot(lu, "floor")) + "</b>" : "", hasAll(lu, "ceil") ? "Ceiling <b>" + f1(tot(lu, "ceil")) + "</b>" : "",
@@ -2695,7 +2703,8 @@ var T7New = (function () {
     var own = lu.some(function (x) { return x.own != null; }), nch = lu.filter(function (x) { return !!tierTag(x.ct); }).length;   // [OWNERSHIP]
     return '<div class="card lu' + (cls ? " " + cls : "") + (nosal ? " nosal" : "") + '"><div class="card-bar"><span class="card-title">' + title + '</span><span class="card-note num">' +
       fp(tot(lu, "proj")) + (result.contest === "TotalYards" ? " yds" : td ? " TDs" : " proj") + (rw ? ' \u00b7 <span class="actv">' + (anyAct(lu) ? f1(tot(lu, "act")) : "\u2013") + " actual</span>" : "") + (nosal ? "" : " \u00b7 " + money(tot(lu, "salary"))) +
-      (own ? ' \u00b7 <span title="Total projected GPP ownership of the players in this lineup">' + Math.round(tot(lu, "own")) + "% own</span>" : "") +
+      (own ? ' \u00b7 <span title="Total projected GPP ownership of the players in this lineup">' + Math.round(tot(lu, "own")) + "% GPP own</span>" : "") +
+      (lu.some(function (x) { return x.cown != null; }) ? ' \u00b7 <span title="Total projected cash-game ownership of the players in this lineup">' + Math.round(tot(lu, "cown")) + "% cash own</span>" : "") +
       (nch ? ' \u00b7 <span title="Cash chalk plays in this lineup">' + nch + " chalk</span>" : "") + "</span>" +
       (line2 ? '<span class="tots" title="Each total adds up the players\u2019 own numbers (floor = everyone has a bad night). Best for comparing lineups.">' + line2 + "</span>" : "") +
       (wxLine(lu) ? '<span class="tots wxl" title="Games in this lineup with rough weather at kickoff (wind 15+ mph, 50%+ chance of rain or snow, or snow)">Weather ' + wxLine(lu) + "</span>" : "") +
@@ -2703,7 +2712,7 @@ var T7New = (function () {
       "</div><table>" +
       lu.map(function (x) {
         var out = E[x.key] && E[x.key].out, tc = ((out ? "gone" : "") + (tierTag(x.ct) ? " t-chalk" : "")).trim();   // [OWNERSHIP] cash chalk highlight
-        return '<tr' + (tc ? ' class="' + tc + '"' : "") + '><td class="sl">' + esc(x.slot) + '</td><td class="nm" title="' + esc(x.name) + (tierTag(x.ct) ? " \u00b7 cash chalk play" : "") + '">' + esc(x.name) +
+        return '<tr' + (tc ? ' class="' + tc + '"' : "") + '><td class="sl">' + esc(x.slot) + '</td><td class="nm" title="' + esc(x.name) + (tierTag(x.ct) ? " \u00b7 cash chalk play" : "") + '">' + esc(x.name) + lineOwn(x) +
           '</td><td class="tm">' + teamTag(x.team) + '</td><td class="r num sa">' + money(x.salary) + '</td><td class="r num pp">' + (rw ? (x.act == null ? "\u2013" : f1(x.act)) : fp(x.proj)) +
           '</td><td class="x"><button type="button" class="rm" data-k="' + esc(x.key) + '" aria-pressed="' + !!out + '" title="' +
           (out ? "Put back for the next build" : "Leave out of the next build") + '" aria-label="' + (out ? "Put back " : "Leave out ") + esc(x.name) + '">\u2715</button></td></tr>';
@@ -2713,7 +2722,7 @@ var T7New = (function () {
           (on ? "\u2713 " : "+ ") + GNAME[g] + "</button>"; };
         return '<div class="lu-foot">' + gb("cash") + gb("gpp") +
           (pick ? '<span class="pick pick-' + pick + '" title="' + (pick === "cash" ? "Suggested for cash: among the highest projected lineups (what tested best for cash)" :
-                  "Suggested for GPPs: highest ceiling") + '">' + GNAME[pick] + " pick</span>" : "") + "</div>";
+                  "Suggested for GPPs: high ceiling for its ownership") + '">' + GNAME[pick] + " pick</span>" : "") + "</div>";
       })()) + "</div>";
   }
   // [STACKS] each QB in a lineup with his pass catchers / backs (same team) and the bring-back (his opponent's)
@@ -2762,7 +2771,7 @@ var T7New = (function () {
     var ownT = rows.some(function (r) { return r.own != null; });
     return '<details class="gexp"' + (GEXP_OPEN ? " open" : "") + '><summary>Player exposure in these ' + n + " lineup" + (n === 1 ? "" : "s") + "</summary>" +
       '<div class="card"><div class="scroll"><table class="exp"><thead><tr><th class="l">Player</th><th>Lineups</th><th>Exposure</th>' +
-      (ownT ? "<th>Proj. own</th>" : "") + '<th class="l"></th></tr></thead><tbody>' +
+      (ownT ? "<th>GPP Own</th>" : "") + '<th class="l"></th></tr></thead><tbody>' +
       rows.map(function (r) {
         var share = r.c / n;
         return '<tr><td class="l">' + teamTag(r.team) + " " + nameBoth(r.name) + tierTag(r.ct) + '</td><td class="num">' + r.c +
@@ -2770,7 +2779,7 @@ var T7New = (function () {
           (ownT ? '<td class="num own' + (r.own != null && 100 * share > r.own ? " over" : "") + '">' + (r.own == null ? "-" : r.own.toFixed(1) + "%") + "</td>" : "") +
           '<td class="barc"><div class="xb"><i style="width:' + (100 * share) + '%"></i></div></td></tr>';
       }).join("") + "</tbody></table></div></div>" +
-      (ownT ? '<p class="hint">Proj. own is the field\u2019s projected GPP ownership; green = your exposure in this group is above it.</p>' : "") + "</details>" +
+      (ownT ? '<p class="hint">GPP Own is the field\u2019s projected GPP ownership; green = your exposure in this group is above it.</p>' : "") + "</details>" +
       (G.some(function (lu) { return stacksOf(lu).length; }) ? '<details class="gexp"' + (GEXP_OPEN ? " open" : "") + "><summary>QB stacks in these " + n + " lineup" + (n === 1 ? "" : "s") + "</summary>" + stackTable(G, false) + "</details>" : "");
   }
 
@@ -2901,7 +2910,7 @@ var T7New = (function () {
       var th = function (k, label, cls) { return '<th' + (cls ? ' class="' + cls + '"' : "") + (xs.k === k ? ' aria-sort="' + (xs.dir < 0 ? "descending" : "ascending") + '"' : "") +
         '><button type="button" data-xs="' + k + '">' + label + "</button></th>"; };
       html = posChips + '<div class="card"><div class="scroll"><table class="exp"><thead><tr>' + th("name", what, "l") +
-        (rtab === "pl" ? th("c", "Lineups") + th("c", "Exposure") + (ownT ? th("own", "Proj. own") : "") : th("c", "Lineups") + th("n", "Players")) + '<th class="l"></th></tr></thead><tbody>' +
+        (rtab === "pl" ? th("c", "Lineups") + th("c", "Exposure") + (ownT ? th("own", "GPP Own") : "") : th("c", "Lineups") + th("n", "Players")) + '<th class="l"></th></tr></thead><tbody>' +
         rows.map(function (r) {
           var sel = F.some(function (f) { return f.t === rtab && f.k === r.k; }), share = r.c / n;
           return '<tr data-k="' + esc(r.k) + '" data-label="' + esc(r.name) + '"' + (sel ? ' class="sel" aria-selected="true"' : "") + '><td class="l">' + rowName(r, rtab) +
@@ -2910,7 +2919,7 @@ var T7New = (function () {
             (ownT ? '<td class="num own' + (r.own != null && 100 * share > r.own ? " over" : "") + '">' + (r.own == null ? "-" : r.own.toFixed(1) + "%") + "</td>" : "") +
             '<td class="barc"><div class="xb"><i style="width:' + (100 * share) + '%"></i></div></td></tr>';
         }).join("") + '</tbody></table></div></div><p class="hint">Tap a row to show only lineups with it; tap more to narrow down.' +
-        (ownT ? " Proj. own is the field\u2019s projected GPP ownership; green = your exposure is above it." : "") + "</p>";
+        (ownT ? " GPP Own is the field\u2019s projected GPP ownership; green = your exposure is above it." : "") + "</p>";
     }
     $("rbody").innerHTML = html;
   }
